@@ -1,6 +1,4 @@
-import type {
-  PostStatus,
-} from "../config/constants.js";
+import type { PostStatus } from "../db/schema.ts";
 
 export type PriorityLevel =
   | "CRITICAL"
@@ -18,6 +16,15 @@ export interface PriorityInput {
 export interface PriorityResult {
   level: PriorityLevel;
   reason: string;
-  nextAction: string;
   relevantDeadline: string | null;
+  productionOverdue: boolean;
+  publicationOverdue: boolean;
 }
+
+export const PRIORITY_RANK: Record<PriorityLevel, number> = {
+  CRITICAL: 0,
+  HIGH: 1,
+  MEDIUM: 2,
+  NORMAL: 3,
+  COMPLETED: 4,
+};
