@@ -35,7 +35,7 @@ export function PriorityQueue({ posts, from }: Props) {
 
       {posts.length === 0 ? (
         <div className="flex flex-col items-center gap-3 p-12 text-center">
-          <CheckCircle2 className="size-9 text-emerald-600" />
+          <CheckCircle2 className="size-9 text-primary" />
 
           <p className="text-lg font-semibold">You're all caught up</p>
 

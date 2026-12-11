@@ -31,12 +31,12 @@ export const STATUS_CONFIG: Record<
 
   APPROVED: {
     label: "Approved",
-    className: "bg-emerald-50 text-emerald-700",
+    className: "bg-accent text-accent-foreground",
   },
 
   LIVE: {
     label: "Live",
-    className: "bg-green-100 text-green-800",
+    className: "bg-sky-100 text-sky-800",
   },
 };
 
@@ -71,6 +71,6 @@ export const PRIORITY_CONFIG: Record<
 
   COMPLETED: {
     label: "Completed",
-    className: "bg-green-100 text-green-700",
+    className: "bg-sky-100 text-sky-800",
   },
 };

@@ -29,7 +29,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-7 sm:space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-5 rounded-2xl border bg-accent p-5 sm:p-8">
+      <header className="flex flex-wrap items-end justify-between gap-5 rounded-2xl border bg-secondary p-5 sm:p-8">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Content overview</h1>
           <p className="mt-2 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">

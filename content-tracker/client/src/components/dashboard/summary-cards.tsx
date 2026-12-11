@@ -24,7 +24,7 @@ export function SummaryCards({ summary }: { summary: Dashboard["summary"] }) {
       value: summary.readyToPublish,
       description: "Approved content",
       icon: Send,
-      color: "text-emerald-600",
+      color: "text-primary",
     },
     {
       label: "Awaiting client",
