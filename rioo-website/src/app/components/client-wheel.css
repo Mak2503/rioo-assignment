@@ -9,7 +9,7 @@
 .clients {
   --clients-header-space: calc(var(--header-top-inset) + var(--header-height));
   --clients-apex-offset: 3.5dvh;
-  background: linear-gradient(180deg, #10151d, #1a2333 42%, #303b50 76%, #49576d);
+  background: linear-gradient(180deg, var(--pill-fill-bottom), var(--pill-fill-top));
 }
 
 .clients-layout {
