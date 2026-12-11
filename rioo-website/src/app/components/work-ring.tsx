@@ -50,9 +50,8 @@ export default function WorkRing({ visible }: { visible: boolean }) {
     if (!ring) return;
 
     const elements = Array.from(ring.querySelectorAll<HTMLElement>(".work-card"));
-    const edge = ring.querySelector<HTMLElement>(".work-ring-edge");
     const toggle = ring.querySelector<HTMLButtonElement>(".work-ring-toggle");
-    if (!edge || !toggle) return;
+    if (!toggle) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const motion = { entry: 0, settle: 0, rotation: 0 };
     let inViewport = true;
@@ -69,30 +68,27 @@ export default function WorkRing({ visible }: { visible: boolean }) {
       const radius = fullRadius * scale;
       const camera = radius * 7.5;
       const tilt = -21 + settle * 10.2;
-      const pitch = -tilt * Math.PI / 180;
       const centerY = height * (0.49 + settle * 0.075);
       const idealHeight = narrow ? Math.max(56, fullRadius * 0.34) : fullRadius * 0.278;
-      const cardHeight = Math.min(idealHeight, height * 0.2) * scale;
+      const fullCardHeight = Math.min(idealHeight, height * 0.2);
+      const cardHeight = fullCardHeight * scale;
+      const thickness = Math.min(6, Math.max(2.5, fullCardHeight * 0.037)) * scale;
       const segmentWidth = 2 * radius * Math.sin(stripAngle / 2);
 
       ring.style.setProperty("--ring-center-y", `${centerY}px`);
       ring.style.setProperty("--ring-camera", `${camera}px`);
       ring.style.setProperty("--ring-tilt", `${tilt}deg`);
       ring.style.setProperty("--panel-height", `${cardHeight}px`);
+      ring.style.setProperty("--panel-depth", `${thickness}px`);
       ring.style.setProperty("--segment-width", `${segmentWidth}px`);
       ring.style.setProperty("--segment-radius", `${radius * Math.cos(stripAngle / 2)}px`);
       ring.style.setProperty("--panel-width", `${segmentWidth * stripCount}px`);
-
-      edge.style.top = `${centerY - cardHeight / 2}px`;
-      edge.style.width = `${radius * 2.015}px`;
-      edge.style.height = `${radius * 2 * Math.sin(pitch)}px`;
     };
 
     const paint = () => {
       const { entry, settle, rotation } = motion;
       const spin = -2.2 * (1 - settle) - entranceSeconds * rotationSpeed + rotation;
       setProjection(settle);
-      edge.style.opacity = `${fadeIn(clamp(entry / 0.72))}`;
 
       elements.forEach((card, index) => {
         const angle = spin + index * cardSpacing;
@@ -166,20 +162,22 @@ export default function WorkRing({ visible }: { visible: boolean }) {
       aria-hidden={!visible}
       data-visible={visible}
     >
-      <div className="work-ring-edge" aria-hidden="true" />
       {cards.map(({ client, image }) => (
         <figure
           key={image}
           className="work-card"
           style={{ "--card-image": `url("/work/${image}.webp")` } as CSSProperties}
         >
-          {strips.map((strip) => (
+          {strips.map((strip, index) => (
             <span
               key={strip.transform}
-              className="work-card-strip"
+              className="work-card-facet"
               aria-hidden="true"
-              style={strip}
-            />
+              style={{ transform: strip.transform }}
+            >
+              <span className="work-card-strip" style={{ backgroundPosition: strip.backgroundPosition }} />
+              {(index === 0 || index === strips.length - 1) && <span className="work-card-end" />}
+            </span>
           ))}
           <figcaption>{client}</figcaption>
         </figure>
