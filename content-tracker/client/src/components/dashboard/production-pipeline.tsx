@@ -10,19 +10,19 @@ export function ProductionPipeline({
   const total = pipeline.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <Card className="gap-5 p-5 shadow-none">
-      <h2 className="font-semibold">Production pipeline</h2>
+    <Card className="gap-5 p-5 sm:p-6">
+      <h2 className="text-xl font-semibold tracking-tight">Production pipeline</h2>
 
       <div className="space-y-4">
         {pipeline.map((item) => (
           <div key={item.status}>
-            <div className="mb-2 flex justify-between text-sm">
+            <div className="mb-2 flex justify-between gap-2 text-base">
               <span>{STATUS_CONFIG[item.status].label}</span>
 
-              <span className="font-medium">{item.count}</span>
+              <span className="font-medium tabular-nums">{item.count}</span>
             </div>
 
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div className="h-2 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-primary/70"
                 style={{

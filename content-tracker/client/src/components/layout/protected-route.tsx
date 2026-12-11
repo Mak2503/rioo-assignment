@@ -1,10 +1,11 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { LoaderCircle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 export function ProtectedRoute() {
   const { user, isLoading, error } = useAuth();
+  const location = useLocation();
 
   if (isLoading) {
     return (
@@ -23,7 +24,7 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ destination: location }} replace />;
   }
 
   return <Outlet />;

@@ -42,20 +42,20 @@ export function SummaryCards({ summary }: { summary: Dashboard["summary"] }) {
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
       {items.map((item) => (
-        <Card key={item.label} className="gap-3 p-4 shadow-none sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium text-muted-foreground">
+        <Card key={item.label} className="gap-2.5 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="text-base leading-tight font-medium sm:text-lg">
               {item.label}
-            </p>
+            </h2>
 
-            <div className={`rounded-lg p-2 ${item.background}`}>
-              <item.icon className={`size-4 ${item.color}`} />
+            <div className={`rounded-lg p-1.5 sm:p-2 ${item.background}`}>
+              <item.icon className={`size-4 sm:size-5 ${item.color}`} />
             </div>
           </div>
 
-          <p className="text-3xl font-semibold tracking-tight">{item.value}</p>
+          <p className="text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl">{item.value}</p>
 
-          <p className="text-xs text-muted-foreground">{item.description}</p>
+          <p className="text-sm text-muted-foreground">{item.description}</p>
         </Card>
       ))}
     </div>

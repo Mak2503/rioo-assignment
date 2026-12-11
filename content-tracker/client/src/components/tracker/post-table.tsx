@@ -1,6 +1,7 @@
-import { Pencil, Trash2, Video, ImageIcon } from "lucide-react";
+import { ArrowUpRight, Pencil, Trash2, Video, ImageIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/common/post-badges";
 import {
   Table,
@@ -11,22 +12,23 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/date";
+import { postPath } from "@/lib/post-navigation";
 import type { Post } from "@/types/post";
 
 interface Props {
   posts: Post[];
-  onEdit: (post: Post) => void;
+  from: string;
   onDelete: (post: Post) => void;
   isDeleting: boolean;
 }
 
-export function PostTable({ posts, onEdit, onDelete, isDeleting }: Props) {
+export function PostTable({ posts, from, onDelete, isDeleting }: Props) {
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
-      <Table>
+      <Table className="text-base">
         <TableHeader>
-          <TableRow className="bg-muted/40">
-            <TableHead className="min-w-52">Post</TableHead>
+          <TableRow className="bg-muted hover:bg-muted">
+            <TableHead className="h-12 min-w-52 pl-4">Post</TableHead>
 
             <TableHead>Type</TableHead>
             <TableHead>Status</TableHead>
@@ -40,7 +42,7 @@ export function PostTable({ posts, onEdit, onDelete, isDeleting }: Props) {
         <TableBody>
           {posts.map((post) => (
             <TableRow key={post.id}>
-              <TableCell className="py-4">
+              <TableCell className="py-4 pl-4">
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-muted p-2">
                     {post.type === "REEL" ? (
@@ -50,7 +52,10 @@ export function PostTable({ posts, onEdit, onDelete, isDeleting }: Props) {
                     )}
                   </div>
 
-                  <span className="font-medium">{post.title}</span>
+                  <Link to={postPath(post.id)} state={{ from }} className="inline-flex min-w-0 items-center gap-1.5 font-semibold whitespace-normal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    <span className="min-w-0 break-words">{post.title}</span>
+                    <ArrowUpRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                  </Link>
                 </div>
               </TableCell>
 
@@ -68,14 +73,14 @@ export function PostTable({ posts, onEdit, onDelete, isDeleting }: Props) {
 
               <TableCell>
                 <div className="flex items-center gap-1">
-                  <Button
-                    size="icon"
-                    variant="ghost"
+                  <Link
+                    to={`${postPath(post.id)}/edit`}
+                    state={{ from }}
+                    className={buttonVariants({ size: "icon", variant: "ghost" })}
                     aria-label={`Edit ${post.title}`}
-                    onClick={() => onEdit(post)}
                   >
                     <Pencil className="size-4" />
-                  </Button>
+                  </Link>
 
                   <Button
                     size="icon"

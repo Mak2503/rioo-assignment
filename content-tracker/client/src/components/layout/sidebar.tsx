@@ -23,44 +23,40 @@ export function Sidebar() {
   const { user, logout } = useAuth();
 
   return (
-    <aside className="hidden h-screen w-60 shrink-0 flex-col border-r bg-card md:sticky md:top-0 md:flex">
+    <aside className="hidden h-dvh w-56 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex xl:w-60">
       <div className="flex h-20 items-center gap-3 px-6">
-        <div className="rounded-lg bg-primary p-2 text-primary-foreground">
+        <div className="rounded-lg bg-sidebar-primary p-2 text-sidebar-primary-foreground">
           <Layers3 className="size-5" />
         </div>
 
-        <span className="text-lg font-semibold tracking-tight">
+        <span className="text-xl font-semibold tracking-tight">
           ContentFlow
         </span>
       </div>
 
       <div className="px-4">
-        <div className="rounded-xl border bg-muted/40 p-4">
-          <p className="text-xs text-muted-foreground">Current workspace</p>
+        <div className="rounded-xl border border-sidebar-border bg-sidebar-accent p-4">
+          <p className="text-sm text-sidebar-foreground/75">Current workspace</p>
 
-          <p className="mt-1 font-semibold">Brand X</p>
+          <p className="mt-1 text-lg font-semibold">Brand X</p>
 
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-sm text-sidebar-foreground/75">
             4 reels · 4 statics / month
           </p>
         </div>
       </div>
 
-      <nav className="mt-8 flex-1 space-y-1 px-4">
-        <p className="mb-3 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Workspace
-        </p>
-
+      <nav aria-label="Workspace" className="mt-7 flex-1 space-y-1.5 px-4">
         {navigation.map(({ label, path, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+                "flex items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-base transition-colors outline-sidebar-ring focus-visible:outline-2",
                 isActive
-                  ? "bg-muted font-medium text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60",
+                  ? "border-sidebar-border bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent",
               )
             }
           >
@@ -70,16 +66,16 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="space-y-3 border-t p-4">
+      <div className="space-y-3 border-t border-sidebar-border p-4">
         <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted font-medium">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent font-medium">
             {user?.email.charAt(0).toUpperCase()}
           </div>
 
           <div className="min-w-0">
             <p className="text-sm font-medium">Brand manager</p>
 
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-sm text-sidebar-foreground/75">
               {user?.email}
             </p>
           </div>
@@ -87,7 +83,7 @@ export function Sidebar() {
 
         <Button
           variant="ghost"
-          className="w-full justify-start"
+          className="h-10 w-full justify-start gap-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           disabled={logout.isPending}
           onClick={() =>
             logout.mutate(undefined, {

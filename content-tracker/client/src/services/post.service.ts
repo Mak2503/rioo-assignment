@@ -15,7 +15,7 @@ export const postService = {
     return api<Post[]>(`/posts?${params.toString()}`);
   },
 
-  get: (id: string) => api<Post>(`/posts/${id}`),
+  get: (id: string) => api<Post>(`/posts/${encodeURIComponent(id)}`),
 
   create: (input: PostInput) =>
     api<Post>("/posts", {

@@ -1,4 +1,4 @@
-import type { PostStatus, PriorityLevel } from "@/types/post";
+import { POST_STATUSES, type PostStatus, type PriorityLevel } from "@/types/post";
 
 export const STATUS_CONFIG: Record<
   PostStatus,
@@ -39,6 +39,11 @@ export const STATUS_CONFIG: Record<
     className: "bg-green-100 text-green-800",
   },
 };
+
+export const POST_STATUS_OPTIONS = POST_STATUSES.map((value) => ({
+  value,
+  label: STATUS_CONFIG[value].label,
+}));
 
 export const PRIORITY_CONFIG: Record<
   PriorityLevel,

@@ -11,6 +11,13 @@ export function usePosts(filters: PostFilters) {
   });
 }
 
+export function usePost(id: string) {
+  return useQuery({
+    queryKey: ["post", id],
+    queryFn: () => postService.get(id),
+  });
+}
+
 export function usePostMutations() {
   const queryClient = useQueryClient();
 
@@ -29,7 +36,8 @@ export function usePostMutations() {
   const create = useMutation({
     mutationFn: postService.create,
 
-    onSuccess: async () => {
+    onSuccess: async (post) => {
+      queryClient.setQueryData(["post", post.id], post);
       await invalidate();
       toast.success("Post created");
     },
@@ -41,7 +49,8 @@ export function usePostMutations() {
     mutationFn: ({ id, input }: { id: string; input: Partial<PostInput> }) =>
       postService.update(id, input),
 
-    onSuccess: async () => {
+    onSuccess: async (post) => {
+      queryClient.setQueryData(["post", post.id], post);
       await invalidate();
       toast.success("Post updated");
     },
@@ -53,7 +62,8 @@ export function usePostMutations() {
     mutationFn: ({ id, status }: { id: string; status: PostStatus }) =>
       postService.updateStatus(id, status),
 
-    onSuccess: async () => {
+    onSuccess: async (post) => {
+      queryClient.setQueryData(["post", post.id], post);
       await invalidate();
       toast.success("Status updated");
     },
@@ -64,7 +74,8 @@ export function usePostMutations() {
   const remove = useMutation({
     mutationFn: postService.remove,
 
-    onSuccess: async () => {
+    onSuccess: async (_, id) => {
+      await queryClient.invalidateQueries({ queryKey: ["post", id] });
       await invalidate();
       toast.success("Post deleted");
     },

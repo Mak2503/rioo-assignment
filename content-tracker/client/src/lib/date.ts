@@ -11,8 +11,8 @@ export function getCurrentMonth() {
   );
 }
 
-export function formatDate(date: string) {
-  return format(parseISO(date), "dd MMM");
+export function formatDate(date: string, pattern = "dd MMM") {
+  return format(parseISO(date), pattern);
 }
 
 export function formatMonth(month: string) {
@@ -20,4 +20,8 @@ export function formatMonth(month: string) {
     parseISO(`${month}-01`),
     "MMMM yyyy",
   );
+}
+
+export function isMonth(value: string | null): value is string {
+  return value !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }

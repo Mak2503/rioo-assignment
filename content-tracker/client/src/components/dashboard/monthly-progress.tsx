@@ -42,29 +42,23 @@ export function MonthlyProgress({
   ];
 
   return (
-    <Card className="gap-5 p-5 shadow-none">
-      <div>
-        <h2 className="font-semibold">Monthly deliverables</h2>
-
-        <p className="mt-1 text-xs text-muted-foreground">
-          Retainer completion
-        </p>
-      </div>
+    <Card className="gap-5 p-5 sm:p-6">
+      <h2 className="text-xl font-semibold tracking-tight">Monthly deliverables</h2>
 
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-3xl font-semibold">
+          <p className="text-4xl leading-none font-semibold tracking-tight tabular-nums">
             {progress.published}
-            <span className="text-lg text-muted-foreground">
+            <span className="text-2xl text-muted-foreground">
               {" "}
               / {progress.target}
             </span>
           </p>
 
-          <p className="mt-1 text-xs text-muted-foreground">Posts published</p>
+          <p className="mt-2 text-sm text-muted-foreground">Posts published</p>
         </div>
 
-        <span className="text-sm font-medium">{progress.percentage}%</span>
+        <span className="rounded-full bg-accent px-2.5 py-1 text-base font-semibold text-accent-foreground">{progress.percentage}%</span>
       </div>
 
       <ProgressBar value={progress.percentage} />
@@ -76,17 +70,17 @@ export function MonthlyProgress({
               <div className="flex items-center gap-2">
                 <item.icon className="size-4 text-muted-foreground" />
 
-                <span className="text-sm font-medium">{item.label}</span>
+                <span className="text-base font-medium">{item.label}</span>
               </div>
 
-              <span className="text-sm">
+              <span className="text-sm tabular-nums">
                 {item.published}/{item.target}
               </span>
             </div>
 
             <ProgressBar value={(item.published / item.target) * 100} />
 
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {item.planned} planned · {item.published} published
             </p>
           </div>

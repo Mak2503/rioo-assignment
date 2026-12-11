@@ -9,7 +9,7 @@ export function StatusBadge({ status }: { status: PostStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium",
+        "inline-flex whitespace-nowrap rounded-md px-2.5 py-1 text-[0.8125rem] leading-4 font-medium",
         config.className,
       )}
     >
@@ -24,7 +24,7 @@ export function PriorityBadge({ priority }: { priority: PriorityLevel }) {
   return (
     <span
       className={cn(
-        "inline-flex whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium",
+        "inline-flex whitespace-nowrap rounded-md px-2.5 py-1 text-[0.8125rem] leading-4 font-medium",
         config.className,
       )}
     >

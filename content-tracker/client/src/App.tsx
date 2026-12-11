@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import { ProtectedRoute } from "@/components/layout/protected-route";
@@ -6,6 +7,9 @@ import { AppLayout } from "@/components/layout/app-layout";
 import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
 import TrackerPage from "@/pages/tracker";
+import PostDetailPage from "@/pages/post-detail";
+
+const PostEditorPage = lazy(() => import("@/pages/post-editor"));
 
 export default function App() {
   return (
@@ -19,6 +23,9 @@ export default function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
 
           <Route path="/tracker" element={<TrackerPage />} />
+          <Route path="/tracker/new" element={<PostEditorPage />} />
+          <Route path="/tracker/:postId" element={<PostDetailPage />} />
+          <Route path="/tracker/:postId/edit" element={<PostEditorPage />} />
         </Route>
       </Route>
 

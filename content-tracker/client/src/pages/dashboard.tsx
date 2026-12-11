@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { Plus } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { MonthPicker } from "@/components/common/month-picker";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { SummaryCards } from "@/components/dashboard/summary-cards";
@@ -11,80 +11,58 @@ import { MonthlyProgress } from "@/components/dashboard/monthly-progress";
 import { ReadyToPublish } from "@/components/dashboard/ready-to-publish";
 import { ProductionPipeline } from "@/components/dashboard/production-pipeline";
 
-import { PostDialog } from "@/components/tracker/post-dialog";
-
 import { useDashboard } from "@/hooks/use-dashboard";
 import { usePostMutations } from "@/hooks/use-posts";
-
-import { getCurrentMonth } from "@/lib/date";
-import type { Post } from "@/types/post";
+import { getCurrentMonth, isMonth } from "@/lib/date";
 
 export default function DashboardPage() {
-  const [month, setMonth] = useState(getCurrentMonth);
-
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-
+  const [params, setParams] = useSearchParams();
+  const selectedMonth = params.get("month");
+  const month = isMonth(selectedMonth) ? selectedMonth : getCurrentMonth();
+  const { pathname, search } = useLocation();
+  const from = pathname + search;
   const { data, isPending, error, refetch } = useDashboard(month);
-
   const { updateStatus } = usePostMutations();
 
-  function openPost(post: Post | null) {
-    setSelectedPost(post);
-    setDialogOpen(true);
-  }
-
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-7 sm:space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-5 rounded-2xl border bg-accent p-5 sm:p-8">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            Content overview
-          </h1>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            Here's what needs your attention today.
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Content overview</h1>
+          <p className="mt-2 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Track upcoming deadlines and publishing progress.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Input
-            type="month"
-            aria-label="Select retainer month"
-            className="w-auto"
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+          <MonthPicker
+            label="Retainer month"
             value={month}
-            onChange={(e) => {
-              if (e.target.value) {
-                setMonth(e.target.value);
-              }
-            }}
+            className="min-w-40 flex-1"
+            onChange={(value) => setParams({ month: value }, { replace: true })}
           />
-
-          <Button onClick={() => openPost(null)}>
+          <Link to={`/tracker/new?month=${month}`} state={{ from }} className={buttonVariants({ className: "h-11 gap-2 px-4 text-base" })}>
             <Plus className="size-4" />
             New post
-          </Button>
+          </Link>
         </div>
       </header>
 
       {isPending && (
-        <div className="space-y-5">
+        <div className="space-y-6" role="status" aria-label="Loading overview">
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-32 rounded-xl" />
+              <Skeleton key={i} className="h-36 rounded-xl" />
             ))}
           </div>
-
           <Skeleton className="h-96 rounded-xl" />
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border bg-card p-8 text-center">
-          <p className="mb-4 text-sm text-destructive">{error.message}</p>
-
-          <Button onClick={() => refetch()}>Try again</Button>
+        <div className="rounded-xl border bg-card p-8 text-center" role="alert">
+          <p className="mb-4 text-destructive">{error.message}</p>
+          <Button onClick={() => void refetch()}>Try again</Button>
         </div>
       )}
 
@@ -92,37 +70,26 @@ export default function DashboardPage() {
         <>
           <SummaryCards summary={data.summary} />
 
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <PriorityQueue posts={data.actionItems} onSelect={openPost} />
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(275px,0.56fr)] 2xl:grid-cols-[minmax(0,1fr)_360px]">
+            <PriorityQueue posts={data.actionItems} from={from} />
 
             <div className="space-y-6">
               <ReadyToPublish
                 posts={data.readyToPublish}
+                from={from}
                 isUpdating={updateStatus.isPending}
                 onPublish={(post) => {
                   if (window.confirm(`Mark "${post.title}" as live?`)) {
-                    updateStatus.mutate({
-                      id: post.id,
-                      status: "LIVE",
-                    });
+                    updateStatus.mutate({ id: post.id, status: "LIVE" });
                   }
                 }}
               />
-
               <MonthlyProgress progress={data.progress} />
-
               <ProductionPipeline pipeline={data.pipeline} />
             </div>
           </div>
         </>
       )}
-
-      <PostDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        post={selectedPost}
-        month={month}
-      />
     </div>
   );
 }

@@ -1,32 +1,34 @@
-import { Video, ImageIcon, CheckCircle2, ArrowUpRight } from "lucide-react";
+import { Video, ImageIcon, CheckCircle2, ArrowUpRight, Pencil } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 import { StatusBadge, PriorityBadge } from "@/components/common/post-badges";
 
 import { formatDate } from "@/lib/date";
+import { postPath } from "@/lib/post-navigation";
 
 import type { DashboardPost } from "@/types/post";
 
 interface Props {
   posts: DashboardPost[];
-  onSelect: (post: DashboardPost) => void;
+  from: string;
 }
 
-export function PriorityQueue({ posts, onSelect }: Props) {
+export function PriorityQueue({ posts, from }: Props) {
   return (
-    <Card className="gap-0 overflow-hidden p-0 shadow-none">
-      <div className="flex items-center justify-between border-b p-5">
+    <Card className="gap-0 p-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/60 p-5 sm:p-6">
         <div>
-          <h2 className="font-semibold">Priority queue</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Priority queue</h2>
 
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-base text-muted-foreground">
             Sorted by urgency and upcoming deadlines
           </p>
         </div>
 
-        <span className="text-sm text-muted-foreground">
+        <span className="rounded-full border bg-card px-3 py-1 text-sm font-medium text-muted-foreground">
           {posts.length} pending
         </span>
       </div>
@@ -35,9 +37,9 @@ export function PriorityQueue({ posts, onSelect }: Props) {
         <div className="flex flex-col items-center gap-3 p-12 text-center">
           <CheckCircle2 className="size-9 text-emerald-600" />
 
-          <p className="font-medium">You're all caught up</p>
+          <p className="text-lg font-semibold">You're all caught up</p>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             No pending content for this month.
           </p>
         </div>
@@ -49,15 +51,18 @@ export function PriorityQueue({ posts, onSelect }: Props) {
             return (
               <div
                 key={post.id}
-                className="flex items-start gap-3 p-4 transition-colors hover:bg-muted/30 sm:p-5"
+                className="flex items-start gap-3 p-4 transition-colors hover:bg-muted/35 sm:gap-4 sm:p-6"
               >
-                <div className="rounded-lg bg-muted p-3">
+                <div className="hidden shrink-0 rounded-lg bg-muted p-3 sm:block">
                   <Icon className="size-5 text-muted-foreground" />
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{post.title}</p>
+                    <Link to={postPath(post.id)} state={{ from }} className="inline-flex min-w-0 items-center gap-1.5 text-lg leading-snug font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+                      <span className="min-w-0 break-words">{post.title}</span>
+                      <ArrowUpRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                    </Link>
 
                     <PriorityBadge priority={post.priority.level} />
                   </div>
@@ -65,28 +70,26 @@ export function PriorityQueue({ posts, onSelect }: Props) {
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={post.status} />
 
-                    <span className="text-xs text-muted-foreground">
-                      Waiting on {post.waitingOn?.name ?? "—"}
-                    </span>
+                    {post.waitingOn && <span className="text-sm text-muted-foreground">Waiting on {post.waitingOn.name}</span>}
                   </div>
 
-                  <p className="text-sm font-medium">{post.priority.reason}</p>
+                  <p className="text-base font-medium">{post.priority.reason}</p>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <span>Due: {formatDate(post.dueDate)}</span>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                    <span>Due {formatDate(post.dueDate)}</span>
 
-                    <span>Go-live: {formatDate(post.goLiveDate)}</span>
+                    <span>Go-live {formatDate(post.goLiveDate)}</span>
                   </div>
                 </div>
 
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <Link
+                  to={`${postPath(post.id)}/edit`}
+                  state={{ from }}
+                  className={buttonVariants({ variant: "ghost", size: "icon" })}
                   aria-label={`Edit ${post.title}`}
-                  onClick={() => onSelect(post)}
                 >
-                  <ArrowUpRight className="size-4" />
-                </Button>
+                  <Pencil className="size-4" />
+                </Link>
               </div>
             );
           })}
