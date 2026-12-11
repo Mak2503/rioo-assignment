@@ -1,7 +1,8 @@
 import { listPosts } from "./post.service.js";
+import { getDeliverableProgress } from "./deliverable-progress.js";
 import { getToday, getCurrentMonth } from "../utils/date.js";
 import { calculatePriority } from "../utils/priority.js";
-import { PRIORITY_RANK } from "../types/priority.d.js";
+import { PRIORITY_RANK } from "../types/priority.js";
 import { CLIENT_CONFIG } from "../config/constants.js";
 import { postStatusEnum } from "../db/schema.js";
 
@@ -67,13 +68,6 @@ export async function getDashboard(month = getCurrentMonth()) {
     count: enrichedPosts.filter((post) => post.status === status).length,
   }));
 
-  const reels = enrichedPosts.filter((post) => post.type === "REEL");
-
-  const statics = enrichedPosts.filter((post) => post.type === "STATIC");
-
-  const totalTarget =
-    CLIENT_CONFIG.monthlyTarget.reels + CLIENT_CONFIG.monthlyTarget.statics;
-
   return {
     client: CLIENT_CONFIG.name,
 
@@ -91,25 +85,7 @@ export async function getDashboard(month = getCurrentMonth()) {
       awaitingClient: awaitingClient.length,
     },
 
-    progress: {
-      target: totalTarget,
-
-      published: published.length,
-
-      percentage: Math.round((published.length / totalTarget) * 100),
-
-      reels: {
-        target: CLIENT_CONFIG.monthlyTarget.reels,
-        planned: reels.length,
-        published: reels.filter((post) => post.status === "LIVE").length,
-      },
-
-      statics: {
-        target: CLIENT_CONFIG.monthlyTarget.statics,
-        planned: statics.length,
-        published: statics.filter((post) => post.status === "LIVE").length,
-      },
-    },
+    progress: getDeliverableProgress(enrichedPosts),
 
     pipeline,
 

@@ -1,4 +1,4 @@
-import type { PostStatus } from "../db/schema.ts";
+import type { PostStatus } from "../db/schema.js";
 
 export type PriorityLevel =
   | "CRITICAL"

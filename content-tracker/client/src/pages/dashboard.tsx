@@ -10,9 +10,11 @@ import { PriorityQueue } from "@/components/dashboard/priority-queue";
 import { MonthlyProgress } from "@/components/dashboard/monthly-progress";
 import { ReadyToPublish } from "@/components/dashboard/ready-to-publish";
 import { ProductionPipeline } from "@/components/dashboard/production-pipeline";
+import { ShareClientView } from "@/components/dashboard/share-client-view";
 
 import { useDashboard } from "@/hooks/use-dashboard";
 import { usePostMutations } from "@/hooks/use-posts";
+import { useTrackView } from "@/lib/analytics";
 import { getCurrentMonth, isMonth } from "@/lib/date";
 
 export default function DashboardPage() {
@@ -23,6 +25,7 @@ export default function DashboardPage() {
   const from = pathname + search;
   const { data, isPending, error, refetch } = useDashboard(month);
   const { updateStatus } = usePostMutations();
+  useTrackView("dashboard_viewed", !!data && !error);
 
   return (
     <div className="space-y-7 sm:space-y-8">
@@ -41,6 +44,7 @@ export default function DashboardPage() {
             className="min-w-40 flex-1"
             onChange={(value) => setParams({ month: value }, { replace: true })}
           />
+          <ShareClientView month={month} />
           <Link to={`/tracker/new?month=${month}`} state={{ from }} className={buttonVariants({ className: "h-11 gap-2 px-4 text-base" })}>
             <Plus className="size-4" />
             New post

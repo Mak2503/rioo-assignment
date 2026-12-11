@@ -27,8 +27,8 @@ export async function api<T>(
   }
 
   const response = await fetch(`${API_URL}${path}`, {
-    ...options,
     credentials: "include",
+    ...options,
     headers,
   });
 

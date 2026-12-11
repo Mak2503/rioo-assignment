@@ -27,7 +27,15 @@ export function errorMiddleware(
     });
   }
 
-  console.error(error);
+  if (error instanceof URIError || (error instanceof Error && "type" in error && error.type === "entity.parse.failed")) {
+    return res.status(400).json({ success: false, message: "Malformed request" });
+  }
+
+  if (error instanceof Error && "type" in error && error.type === "entity.too.large") {
+    return res.status(413).json({ success: false, message: "Request body too large" });
+  }
+
+  console.error("Request failed", error instanceof Error ? error.name : "Unknown error");
 
   return res.status(500).json({
     success: false,

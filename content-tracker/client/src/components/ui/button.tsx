@@ -54,4 +54,6 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+export { Button }
+// eslint-disable-next-line react-refresh/only-export-components -- shadcn exposes the variants for link styling.
+export { buttonVariants }

@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useLocation } from "react-router-dom";
 
+import { trackEvent } from "@/lib/analytics";
 import { postService } from "@/services/post.service";
 import type { PostInput, PostFilters, PostStatus } from "@/types/post";
 
@@ -20,6 +22,8 @@ export function usePost(id: string) {
 
 export function usePostMutations() {
   const queryClient = useQueryClient();
+  const { pathname } = useLocation();
+  const page = pathname === "/dashboard" ? "dashboard" : "tracker";
 
   const invalidate = async () => {
     await Promise.all([
@@ -46,11 +50,12 @@ export function usePostMutations() {
   });
 
   const update = useMutation({
-    mutationFn: ({ id, input }: { id: string; input: Partial<PostInput> }) =>
+    mutationFn: ({ id, input }: { id: string; input: Partial<PostInput>; previousStatus: PostStatus }) =>
       postService.update(id, input),
 
-    onSuccess: async (post) => {
+    onSuccess: async (post, { previousStatus }) => {
       queryClient.setQueryData(["post", post.id], post);
+      if (post.status !== previousStatus) trackEvent({ name: "post_status_updated", status: post.status, page });
       await invalidate();
       toast.success("Post updated");
     },
@@ -64,6 +69,7 @@ export function usePostMutations() {
 
     onSuccess: async (post) => {
       queryClient.setQueryData(["post", post.id], post);
+      trackEvent({ name: "post_status_updated", status: post.status, page });
       await invalidate();
       toast.success("Status updated");
     },

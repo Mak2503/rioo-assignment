@@ -8,6 +8,7 @@ import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
 import TrackerPage from "@/pages/tracker";
 import PostDetailPage from "@/pages/post-detail";
+import ClientViewPage from "@/pages/client-view";
 
 const PostEditorPage = lazy(() => import("@/pages/post-editor"));
 
@@ -15,6 +16,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/client/:token" element={<ClientViewPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>

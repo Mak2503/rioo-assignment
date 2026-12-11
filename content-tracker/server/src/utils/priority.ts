@@ -28,8 +28,31 @@ export function calculatePriority(
     publicationOverdue,
   });
 
-  // Implement the priority conditions here
-  // in the order defined below.
+  if (isLive) return result("COMPLETED", "Published", null);
+  if (publicationOverdue) {
+    return result("CRITICAL", "Go-live date missed", post.goLiveDate);
+  }
+  if (!isApproved && daysToLive === 0) {
+    return result("CRITICAL", "Publishing today without approval", post.goLiveDate);
+  }
+  if (productionOverdue) {
+    return result("HIGH", "Production deadline missed", post.dueDate);
+  }
+  if (isApproved && daysToLive === 0) {
+    return result("HIGH", "Ready to publish today", post.goLiveDate);
+  }
+  if (!isApproved && daysToDue === 0) {
+    return result("HIGH", "Production due today", post.dueDate);
+  }
+  if (!isApproved && daysToLive <= 2) {
+    return result("HIGH", "Publishing within two days without approval", post.goLiveDate);
+  }
+  if (!isApproved && daysToDue <= 3) {
+    return result("MEDIUM", "Production due within three days", post.dueDate);
+  }
+  if (isApproved && daysToLive <= 3) {
+    return result("MEDIUM", "Ready to publish within three days", post.goLiveDate);
+  }
 
   return result(
     "NORMAL",

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: contentflow
+    runtime: node
+    plan: free
+    rootDir: content-tracker
+    buildCommand: >-
+      npm ci --prefix client --include=dev && npm ci --prefix server --include=dev &&
+      npm run build --prefix client && npm run build --prefix server
+    startCommand: npm run db:migrate --prefix server && npm run start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: DATABASE_URL
+        sync: false
+      - key: MANAGER_EMAIL
+        sync: false
+      - key: MANAGER_PASSWORD_HASH
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_SHARE_TOKEN
+        sync: false
+      - key: AUTOMATION_SECRET
+        generateValue: true

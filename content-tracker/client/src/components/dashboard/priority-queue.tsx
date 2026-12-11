@@ -19,7 +19,7 @@ interface Props {
 export function PriorityQueue({ posts, from }: Props) {
   return (
     <Card className="gap-0 p-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/60 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-foreground/10 bg-(--queue-header) p-5 sm:p-6">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Priority queue</h2>
 
@@ -28,7 +28,7 @@ export function PriorityQueue({ posts, from }: Props) {
           </p>
         </div>
 
-        <span className="rounded-full border bg-card px-3 py-1 text-sm font-medium text-muted-foreground">
+        <span className="rounded-full border border-foreground/15 bg-card/60 px-3 py-1 text-sm font-medium">
           {posts.length} pending
         </span>
       </div>
@@ -67,13 +67,13 @@ export function PriorityQueue({ posts, from }: Props) {
                     <PriorityBadge priority={post.priority.level} />
                   </div>
 
+                  <p className="text-base font-medium">{post.priority.reason}</p>
+
                   <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={post.status} />
+                    <StatusBadge status={post.status} variant="muted" />
 
                     {post.waitingOn && <span className="text-sm text-muted-foreground">Waiting on {post.waitingOn.name}</span>}
                   </div>
-
-                  <p className="text-base font-medium">{post.priority.reason}</p>
 
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span>Due {formatDate(post.dueDate)}</span>

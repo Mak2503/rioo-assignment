@@ -11,7 +11,6 @@ export function SummaryCards({ summary }: { summary: Dashboard["summary"] }) {
       description: "Requires immediate action",
       icon: AlertCircle,
       color: "text-red-600",
-      background: "bg-red-50",
     },
     {
       label: "Due soon",
@@ -19,7 +18,6 @@ export function SummaryCards({ summary }: { summary: Dashboard["summary"] }) {
       description: "Upcoming deadlines",
       icon: Clock3,
       color: "text-amber-600",
-      background: "bg-amber-50",
     },
     {
       label: "Ready to publish",
@@ -27,7 +25,6 @@ export function SummaryCards({ summary }: { summary: Dashboard["summary"] }) {
       description: "Approved content",
       icon: Send,
       color: "text-emerald-600",
-      background: "bg-emerald-50",
     },
     {
       label: "Awaiting client",
@@ -35,7 +32,6 @@ export function SummaryCards({ summary }: { summary: Dashboard["summary"] }) {
       description: "Pending client approval",
       icon: Users,
       color: "text-violet-600",
-      background: "bg-violet-50",
     },
   ];
 
@@ -48,9 +44,7 @@ export function SummaryCards({ summary }: { summary: Dashboard["summary"] }) {
               {item.label}
             </h2>
 
-            <div className={`rounded-lg p-1.5 sm:p-2 ${item.background}`}>
-              <item.icon className={`size-4 sm:size-5 ${item.color}`} />
-            </div>
+            <item.icon className={`size-6 shrink-0 sm:size-7 ${item.color}`} aria-hidden="true" />
           </div>
 
           <p className="text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl">{item.value}</p>

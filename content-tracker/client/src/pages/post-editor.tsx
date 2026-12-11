@@ -79,6 +79,7 @@ function PostEditor({ post, initialMonth }: { post?: Post; initialMonth: string 
   });
   const month = useWatch({ control, name: "month" });
   const isSaving = create.isPending || update.isPending;
+  const saveDisabled = isSaving || members.isPending || members.isError;
   const ownerOptions = [
     { value: "", label: "Select an owner" },
     ...(members.data ?? []).map((member) => ({
@@ -97,7 +98,7 @@ function PostEditor({ post, initialMonth }: { post?: Post; initialMonth: string 
     };
 
     if (post) {
-      update.mutate({ id: post.id, input: values }, { onSuccess });
+      update.mutate({ id: post.id, input: values, previousStatus: post.status }, { onSuccess });
     } else {
       create.mutate(values, { onSuccess });
     }
@@ -106,12 +107,17 @@ function PostEditor({ post, initialMonth }: { post?: Post; initialMonth: string 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <PostBackLink {...back} />
-      <header>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{post ? "Edit post" : "Create post"}</h1>
-        {post && <p className="mt-2 text-lg break-words text-muted-foreground">{post.title}</p>}
-      </header>
-
       <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{post ? "Edit post" : "Create post"}</h1>
+            {post && <p className="mt-2 text-lg wrap-break-word text-muted-foreground">{post.title}</p>}
+          </div>
+          <Button type="submit" className="h-11 px-5" disabled={saveDisabled}>
+            {isSaving ? "Saving…" : "Save"}
+          </Button>
+        </header>
+
         <Card className="gap-6 p-5 sm:p-7" role="region" aria-labelledby="post-content-heading">
           <h2 id="post-content-heading" className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
             <FileText className="size-5 text-muted-foreground" />
@@ -273,7 +279,7 @@ function PostEditor({ post, initialMonth }: { post?: Post; initialMonth: string 
           >
             Cancel
           </Link>
-          <Button type="submit" className="h-11 px-5" disabled={isSaving || members.isPending || members.isError}>
+          <Button type="submit" className="h-11 px-5" disabled={saveDisabled}>
             {isSaving ? "Saving…" : post ? "Save changes" : "Create post"}
           </Button>
         </div>

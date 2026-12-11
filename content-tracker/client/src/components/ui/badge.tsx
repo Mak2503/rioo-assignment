@@ -48,4 +48,6 @@ function Badge({
   })
 }
 
-export { Badge, badgeVariants }
+export { Badge }
+// eslint-disable-next-line react-refresh/only-export-components -- shadcn exposes the variants for custom badge styling.
+export { badgeVariants }

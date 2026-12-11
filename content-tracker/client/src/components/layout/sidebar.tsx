@@ -37,12 +37,7 @@ export function Sidebar() {
       <div className="px-4">
         <div className="rounded-xl border border-sidebar-border bg-sidebar-accent p-4">
           <p className="text-sm text-sidebar-foreground/75">Current workspace</p>
-
           <p className="mt-1 text-lg font-semibold">Brand X</p>
-
-          <p className="mt-1 text-sm text-sidebar-foreground/75">
-            4 reels · 4 statics / month
-          </p>
         </div>
       </div>
 

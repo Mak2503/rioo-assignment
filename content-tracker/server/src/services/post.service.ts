@@ -1,4 +1,4 @@
-import { and, eq, ilike, asc, type SQL } from "drizzle-orm";
+import { and, eq, ilike, asc, ne, type SQL } from "drizzle-orm";
 
 import { db } from "../db/index.js";
 import { posts, teamMembers, type PostStatus } from "../db/schema.js";
@@ -87,6 +87,21 @@ export async function getPostById(id: string) {
   }
 
   return post;
+}
+
+export function listUnpublishedPosts() {
+  return db
+    .select({
+      title: posts.title,
+      status: posts.status,
+      dueDate: posts.dueDate,
+      goLiveDate: posts.goLiveDate,
+      ownerName: teamMembers.name,
+    })
+    .from(posts)
+    .innerJoin(teamMembers, eq(posts.ownerId, teamMembers.id))
+    .where(ne(posts.status, "LIVE"))
+    .orderBy(asc(posts.goLiveDate), asc(posts.dueDate), asc(posts.id));
 }
 
 export async function createPost(input: CreatePostInput) {
