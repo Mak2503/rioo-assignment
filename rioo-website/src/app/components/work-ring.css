@@ -1,11 +1,10 @@
 .work-ring {
   position: absolute;
   inset: 0;
-  visibility: hidden;
 }
 
-.work-ring[data-visible="true"] {
-  visibility: visible;
+.work-ring[inert] {
+  visibility: hidden;
 }
 
 .work-card {

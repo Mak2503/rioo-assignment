@@ -2,7 +2,7 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import "./work-ring.css";
 
 // Stills from the three featured films on rioo.co.in.
@@ -19,8 +19,7 @@ const cards = [
   { client: "Total Environment", image: "total-environment-interior" },
 ];
 
-const entranceSeconds = 2.35;
-const fadeIn = gsap.parseEase("sine.inOut");
+const ease = gsap.parseEase("sine.inOut");
 const fullTurn = Math.PI * 2;
 const rotationSpeed = 0.16;
 const cardSpacing = fullTurn / cards.length;
@@ -39,11 +38,22 @@ function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
 }
 
-export default function WorkRing({ visible }: { visible: boolean }) {
+export type WorkRingHandle = { setPresence: (presence: number) => void };
+
+export default function WorkRing({ ref }: { ref: Ref<WorkRingHandle> }) {
   const ringRef = useRef<HTMLElement>(null);
-  const playback = useRef({ visible: false, paused: false });
+  const playback = useRef({ presence: 0, paused: false });
   const syncPlaybackRef = useRef<(() => void) | null>(null);
+  const updatePresenceRef = useRef<(() => void) | null>(null);
   const [paused, setPaused] = useState(false);
+
+  useImperativeHandle(ref, () => ({
+    setPresence(presence) {
+      if (playback.current.presence === presence) return;
+      playback.current.presence = presence;
+      updatePresenceRef.current?.();
+    },
+  }), []);
 
   useGSAP(() => {
     const ring = ringRef.current;
@@ -53,7 +63,7 @@ export default function WorkRing({ visible }: { visible: boolean }) {
     const toggle = ring.querySelector<HTMLButtonElement>(".work-ring-toggle");
     if (!toggle) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const motion = { entry: 0, settle: 0, rotation: 0 };
+    const motion = { rotation: 0 };
     let inViewport = true;
     let width = ring.clientWidth;
     let height = ring.clientHeight;
@@ -86,16 +96,17 @@ export default function WorkRing({ visible }: { visible: boolean }) {
     };
 
     const paint = () => {
-      const { entry, settle, rotation } = motion;
-      const spin = -2.2 * (1 - settle) - entranceSeconds * rotationSpeed + rotation;
+      const { presence } = playback.current;
+      const settle = ease(presence);
+      const spin = -2.2 * (1 - settle) + motion.rotation;
       setProjection(settle);
 
       elements.forEach((card, index) => {
         const angle = spin + index * cardSpacing;
         const depth = Math.cos(angle);
         const rear = depth < 0;
-        const clarity = clamp((entry - 0.07 + depth * 0.11) / 0.78);
-        const reveal = fadeIn(rear ? clamp(entry / 0.75) : clamp((entry - 0.04) / 0.85));
+        const clarity = clamp((presence - 0.07 + depth * 0.11) / 0.78);
+        const reveal = ease(rear ? clamp(presence / 0.75) : clamp((presence - 0.04) / 0.85));
 
         card.style.transform = `perspective(var(--ring-camera)) rotateX(var(--ring-tilt)) rotateY(${angle}rad)`;
         // Back cards pass behind the dome. Front cards pass in front of it.
@@ -107,19 +118,29 @@ export default function WorkRing({ visible }: { visible: boolean }) {
       });
     };
 
-    const orbit = gsap.timeline({ paused: true, onUpdate: paint })
-      .to(motion, { entry: 1, duration: entranceSeconds, ease: "none" }, 0)
-      .to(motion, { settle: 1, duration: entranceSeconds, ease: "sine.inOut" }, 0)
-      .to(motion, { rotation: fullTurn, duration: fullTurn / rotationSpeed, repeat: -1, ease: "none" }, 0)
-      .to(toggle, { autoAlpha: 1, duration: 0.4, ease: "sine.out" }, entranceSeconds * 0.78);
+    const orbit = gsap.to(motion, {
+      rotation: fullTurn,
+      duration: fullTurn / rotationSpeed,
+      repeat: -1,
+      ease: "none",
+      paused: true,
+      onUpdate: paint,
+    });
 
     function syncPlayback() {
-      const { visible, paused } = playback.current;
-      if (visible && reducedMotion.matches && orbit.time() < entranceSeconds) {
-        orbit.time(entranceSeconds, false);
-      }
-      orbit.paused(!visible || paused || !inViewport || document.hidden || reducedMotion.matches);
+      const { presence, paused } = playback.current;
+      orbit.paused(presence === 0 || paused || !inViewport || document.hidden || reducedMotion.matches);
     }
+
+    const updatePresence = () => {
+      const { presence } = playback.current;
+      const toggleOpacity = clamp((presence - 0.78) / 0.22);
+      ring.inert = presence === 0;
+      toggle.style.opacity = `${toggleOpacity}`;
+      toggle.style.visibility = toggleOpacity > 0 ? "visible" : "hidden";
+      paint();
+      syncPlayback();
+    };
 
     const resize = new ResizeObserver(() => {
       width = ring.clientWidth;
@@ -133,15 +154,16 @@ export default function WorkRing({ visible }: { visible: boolean }) {
     });
 
     syncPlaybackRef.current = syncPlayback;
+    updatePresenceRef.current = updatePresence;
     resize.observe(ring);
     intersection.observe(ring);
     reducedMotion.addEventListener("change", syncPlayback);
     document.addEventListener("visibilitychange", syncPlayback);
-    paint();
-    syncPlayback();
+    updatePresence();
 
     return () => {
       syncPlaybackRef.current = null;
+      updatePresenceRef.current = null;
       resize.disconnect();
       intersection.disconnect();
       reducedMotion.removeEventListener("change", syncPlayback);
@@ -150,17 +172,16 @@ export default function WorkRing({ visible }: { visible: boolean }) {
   }, { scope: ringRef });
 
   useEffect(() => {
-    playback.current = { visible, paused };
+    playback.current.paused = paused;
     syncPlaybackRef.current?.();
-  }, [visible, paused]);
+  }, [paused]);
 
   return (
     <section
       ref={ringRef}
       className="work-ring"
       aria-label="Featured work"
-      aria-hidden={!visible}
-      data-visible={visible}
+      inert
     >
       {cards.map(({ client, image }) => (
         <figure
