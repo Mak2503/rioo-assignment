@@ -37,6 +37,7 @@ export default function Showcase({ children }: { children: ReactNode }) {
     let headlineBottom = 0;
     let pinnedDistance = 0;
     let revealEnd = 0;
+    let shrinkStart = 0;
 
     const measure = () => {
       const width = stage.clientWidth;
@@ -50,6 +51,8 @@ export default function Showcase({ children }: { children: ReactNode }) {
       const overhang = Math.max(0, domeTop + domeSize - height);
       showcase.style.setProperty("--orb-overhang", `${overhang}px`);
       revealEnd = pinnedDistance + overhang;
+      // After the stage unpins, its sticky inset and the orb's midpoint scroll past the viewport top.
+      shrinkStart = pinnedDistance + parseFloat(getComputedStyle(stage).top) + domeTop + domeSize / 2;
     };
 
     const draw = ({ progress, start, end }: ScrollTrigger) => {
@@ -64,11 +67,13 @@ export default function Showcase({ children }: { children: ReactNode }) {
       const exitProgress = clampProgress((distance - fadeStart) / (revealEnd - fadeStart));
       const instant = reducedMotion.matches;
       const growth = instant ? Number(growthProgress === 1) : ease(growthProgress);
+      const shrink = instant ? 0 : ease(clampProgress((distance - shrinkStart) / (domeSize / 2)));
 
       const startTop = height - orbSize * 0.48;
-      const top = gsap.utils.interpolate(startTop, domeTop, growth);
-      const diameter = gsap.utils.interpolate(orbSize, domeSize, growth);
-      const center = top + diameter / 2;
+      const grownDiameter = gsap.utils.interpolate(orbSize, domeSize, growth);
+      const center = gsap.utils.interpolate(startTop, domeTop, growth) + grownDiameter / 2;
+      const diameter = gsap.utils.interpolate(grownDiameter, orbSize, shrink);
+      const top = center - diameter / 2;
 
       orb.style.translate = `-50% ${center - height - orbSize / 2}px`;
       orb.style.scale = `${diameter / orbSize}`;
@@ -85,9 +90,8 @@ export default function Showcase({ children }: { children: ReactNode }) {
 
     const trigger = ScrollTrigger.create({
       trigger: track,
-      endTrigger: showcase,
       start: () => `top ${getComputedStyle(stage).top}`,
-      end: "bottom bottom",
+      end: () => `+=${shrinkStart + domeSize / 2}`,
       onUpdate: draw,
       onRefreshInit: measure,
       onRefresh: draw,
