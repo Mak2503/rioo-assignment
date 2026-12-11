@@ -20,13 +20,15 @@ function wheelOffset(index: number, position: number, count: number) {
   return wrap(index - position + count / 2, count) - count / 2;
 }
 
+const clientAngle = 0.18;
+
 function labelStyle(offset: number): CSSProperties {
-  const angle = offset * 0.152;
-  const onCurve = Math.abs(angle) <= 0.69;
+  const angle = offset * clientAngle;
+  const onCurve = Math.abs(angle) <= 1.25;
   return {
-    top: `${(0.5 + Math.sin(angle) * 0.87) * 100}%`,
+    top: `calc(var(--wheel-apex) + 100% * var(--wheel-rise) * ${Math.sin(angle)})`,
     transform: `translate(calc(var(--wheel-depth) * ${Math.cos(angle) - 1}), -50%) rotate(${angle}rad)`,
-    opacity: onCurve ? Math.exp(-Math.abs(offset) * 0.49) : 0,
+    opacity: onCurve ? Math.exp(-Math.abs(offset) * 0.24) : 0,
     pointerEvents: onCurve ? "auto" : "none",
   };
 }
@@ -129,22 +131,23 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
       wheelTimeout = window.setTimeout(() => snap(projectedPosition(wheelVelocity)), 95);
     };
 
-    function onPointerDown(event: PointerEvent) {
+    const onPointerDown = (event: PointerEvent) => {
       if (count < 2 || drag || event.button !== 0) return;
       stop();
       suppressClick = false;
       (event.target as HTMLElement).setPointerCapture(event.pointerId);
+      const rise = Number(getComputedStyle(wheel).getPropertyValue("--wheel-rise"));
       drag = {
         pointer: event.pointerId,
         start: event.clientY,
         position: pose.position,
-        pixelsPerItem: Math.max(30, (wheel?.clientHeight ?? 0) * 0.13),
+        pixelsPerItem: Math.max(24, wheel.clientHeight * rise * Math.sin(clientAngle)),
         lastY: event.clientY,
         lastTime: event.timeStamp,
         velocity: 0,
         moved: false,
       };
-    }
+    };
 
     function onPointerMove(event: PointerEvent) {
       if (drag?.pointer !== event.pointerId) return;
@@ -236,6 +239,7 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
           {clients.map(({ name }, index) => (
             <button
               className="client-wheel-name"
+              data-long={name.length > 15 || undefined}
               key={name}
               type="button"
               aria-pressed={index === selected}
@@ -250,7 +254,7 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
         <div className="client-logos" aria-hidden="true">
           {clients.map(({ name, logo }, index) => (
             <div className="client-logo client-layer" key={name} data-active={index === selected} data-logo={logo}>
-              <Image src={`/clients/${logo}`} alt="" fill sizes="(max-width: 760px) 32vw, 19vw" />
+              <Image src={`/clients/${logo}`} alt="" fill sizes="(max-width: 760px) 32vw, min(12vw, 24dvh, 280px)" />
             </div>
           ))}
         </div>

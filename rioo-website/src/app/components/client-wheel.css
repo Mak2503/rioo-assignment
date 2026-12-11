@@ -1,35 +1,48 @@
+@font-face {
+  font-family: "Gotham Medium";
+  src: url("/fonts/Gotham/Gotham-Medium.otf") format("opentype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
 .clients {
   --clients-header-space: calc(var(--header-top-inset) + var(--header-height));
-  display: grid;
-  align-items: center;
-  min-height: 100dvh;
-  padding: calc(var(--clients-header-space) + clamp(12px, 2.5dvh, 26px))
-    clamp(22px, 5vw, 92px) clamp(82px, 12dvh, 142px);
-  background: #121212;
+  --clients-apex-offset: 3.5dvh;
+  background: linear-gradient(180deg, #10151d, #1a2333 42%, #303b50 76%, #49576d);
 }
 
 .clients-layout {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr) minmax(0, 1.5fr) minmax(0, 3.25fr);
+  grid-template-columns: 24% 20% 12% minmax(0, 1fr);
   align-items: center;
-  width: min(100%, 1480px);
-  margin-inline: auto;
+  min-height: 100dvh;
+  padding-block-start: calc(2 * var(--clients-apex-offset));
 }
 
 .clients h2 {
+  z-index: 1;
+  grid-column: 1;
+  justify-self: start;
   margin: 0;
-  font-size: clamp(17px, 1.55vw, 26px);
-  font-weight: 300;
+  margin-inline-start: 5.1vw;
+  font-size: clamp(14px, 1.22vw, 29px);
+  font-weight: 700;
   line-height: 1.2;
 }
 
 .client-wheel {
-  --wheel-depth: min(42dvh, 360px);
-  position: relative;
-  height: clamp(260px, 62dvh, 560px);
+  --wheel-apex: calc(50% + var(--clients-apex-offset));
+  --wheel-rise: 0.48;
+  --wheel-depth: 35vw;
+  --wheel-label-left: 24vw;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
   overflow: clip;
   cursor: grab;
-  mask-image: linear-gradient(to bottom, transparent, #000 19%, #000 81%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 86%, transparent);
   touch-action: none;
   user-select: none;
 }
@@ -45,19 +58,24 @@
 
 .client-wheel-name {
   position: absolute;
-  right: 7%;
+  left: var(--wheel-label-left);
   width: max-content;
   padding: 5px 2px;
   border: 0;
   background: none;
   color: #fff;
-  font-family: inherit;
-  font-size: clamp(15px, 1.68vw, 29px);
-  font-weight: 300;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
+  font-family: "Gotham Medium", Gotham, Arial, sans-serif;
+  font-size: clamp(23px, min(3.12vw, 6.2dvh), 80px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-shadow: 0 0 0.3em rgb(255 255 255 / 24%);
   cursor: pointer;
-  transform-origin: right center;
+  transform-origin: left center;
+}
+
+.client-wheel-name[data-long] {
+  font-size: clamp(16px, min(2.07vw, 4.5dvh), 54px);
 }
 
 .client-wheel-name:focus-visible,
@@ -71,6 +89,12 @@
   display: grid;
   align-items: center;
   isolation: isolate;
+}
+
+.client-logos {
+  grid-column: 3;
+  justify-self: center;
+  width: min(100%, 24dvh, 280px);
 }
 
 .client-layer {
@@ -102,15 +126,15 @@
 }
 
 .client-descriptions {
-  justify-self: center;
-  width: min(100% - 24px, 30ch);
-  font-size: clamp(14px, 1.26vw, 20px);
-  line-height: 1.65;
+  grid-column: 4;
+  padding-inline: 8.2vw 4.4vw;
+  font-size: clamp(14px, 1.28vw, 30px);
+  line-height: 1.23;
 }
 
 .client-description {
   margin: 0;
-  color: #dedede;
+  color: #f0f0f0;
 }
 
 .client-description a {
@@ -126,13 +150,21 @@
 
 @media (max-width: 760px) {
   .clients {
-    padding-inline: clamp(16px, 5vw, 32px);
+    display: grid;
+    align-items: center;
+    min-height: 100dvh;
+    padding: calc(var(--clients-header-space) + clamp(12px, 2.5dvh, 26px))
+      clamp(16px, 5vw, 32px) clamp(82px, 12dvh, 142px);
   }
 
   .clients-layout {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     column-gap: 8px;
+    width: 100%;
     max-width: 540px;
+    min-height: auto;
+    margin-inline: auto;
+    padding-block-start: 0;
   }
 
   .clients h2,
@@ -140,19 +172,40 @@
     grid-column: 1 / -1;
   }
 
+  .clients h2 {
+    margin-inline-start: 0;
+    font-size: 16px;
+  }
+
   .client-wheel {
-    --wheel-depth: min(33dvh, 200px);
+    --wheel-apex: 50%;
+    --wheel-rise: 0.65;
+    --wheel-depth: 15vw;
+    --wheel-label-left: 16%;
+    position: relative;
+    width: 100%;
     height: clamp(218px, 47dvh, 390px);
   }
 
   .client-wheel-name {
-    font-size: clamp(15px, 4.05vw, 23px);
+    font-size: clamp(17px, 5.1vw, 29px);
+  }
+
+  .client-wheel-name[data-long] {
+    font-size: clamp(14px, 4.12vw, 23px);
+  }
+
+  .client-logos {
+    grid-column: 2;
+    width: 100%;
   }
 
   .client-descriptions {
     justify-self: start;
     width: min(100%, 38ch);
     margin-block-start: 6px;
+    padding-inline: 0;
+    line-height: 1.5;
   }
 }
 
