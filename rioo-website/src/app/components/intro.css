@@ -1,0 +1,34 @@
+html:has(.rioo-site[data-intro]),
+body:has(.rioo-site[data-intro]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.rioo-site {
+  display: flex;
+  min-block-size: 100dvh;
+  flex-direction: column;
+}
+
+.intro-video {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.site-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.rioo-site[data-intro] .site-content {
+  visibility: hidden;
+}
