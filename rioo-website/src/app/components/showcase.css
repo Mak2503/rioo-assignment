@@ -1,6 +1,16 @@
 .showcase {
   --showcase-top: calc(var(--header-top-inset) + var(--header-height));
-  min-height: calc(320dvh - var(--showcase-top));
+}
+
+.showcase::after {
+  display: block;
+  block-size: calc(var(--orb-overhang, 0px) + clamp(56px, 10dvh, 112px));
+  background: linear-gradient(#080808, #10151d);
+  content: "";
+}
+
+.showcase-track {
+  min-height: calc(265dvh - var(--showcase-top));
 }
 
 .showcase-stage {
@@ -16,12 +26,12 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  overflow: hidden;
+  clip-path: inset(0 0 calc(-1 * var(--orb-overhang, 0px)));
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .showcase {
-    min-height: calc(240dvh - var(--showcase-top));
+  .showcase-track {
+    min-height: calc(205dvh - var(--showcase-top));
   }
 }
