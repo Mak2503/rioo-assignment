@@ -7,6 +7,7 @@
 }
 
 .home-main {
+  --hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -63,9 +64,9 @@
 }
 
 .hero-pill {
-  position: absolute;
-  z-index: 120;
-  bottom: 6.6%;
+  position: fixed;
+  z-index: 2;
+  bottom: max(6.6dvh, env(safe-area-inset-bottom));
   left: 50%;
   width: max-content;
   max-width: calc(100% - 32px);
@@ -236,7 +237,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rioo-site:not([data-intro]) .showcase-stage :is(.hero-atmosphere, .hero-landscape, .hero-pill, .hero-orb),
+  .rioo-site:not([data-intro]) :is(.hero-atmosphere, .hero-landscape, .hero-pill, .hero-orb),
   .rioo-site:not([data-intro]) .hero-title > span > span,
   .rioo-site:not([data-intro]) .hero-pill::after {
     animation: none;

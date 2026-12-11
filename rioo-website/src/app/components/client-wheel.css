@@ -1,0 +1,168 @@
+.clients {
+  --clients-header-space: calc(var(--header-top-inset) + var(--header-height));
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  padding: calc(var(--clients-header-space) + clamp(12px, 2.5dvh, 26px))
+    clamp(22px, 5vw, 92px) clamp(82px, 12dvh, 142px);
+  background: #121212;
+}
+
+.clients-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr) minmax(0, 1.5fr) minmax(0, 3.25fr);
+  align-items: center;
+  width: min(100%, 1480px);
+  margin-inline: auto;
+}
+
+.clients h2 {
+  margin: 0;
+  font-size: clamp(17px, 1.55vw, 26px);
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.client-wheel {
+  --wheel-depth: min(42dvh, 360px);
+  position: relative;
+  height: clamp(260px, 62dvh, 560px);
+  overflow: clip;
+  cursor: grab;
+  mask-image: linear-gradient(to bottom, transparent, #000 19%, #000 81%, transparent);
+  touch-action: none;
+  user-select: none;
+}
+
+.client-wheel[data-dragging],
+.client-wheel[data-dragging] button {
+  cursor: grabbing;
+}
+
+.client-wheel[data-appeared] {
+  animation: client-wheel-appear 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.client-wheel-name {
+  position: absolute;
+  right: 7%;
+  width: max-content;
+  padding: 5px 2px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(15px, 1.68vw, 29px);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  cursor: pointer;
+  transform-origin: right center;
+}
+
+.client-wheel-name:focus-visible,
+.client-description a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+.client-logos,
+.client-descriptions {
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+}
+
+.client-layer {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  mix-blend-mode: plus-lighter;
+  transition: opacity 240ms ease, visibility 240ms step-end;
+}
+
+.client-layer[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 240ms ease, visibility 0s;
+}
+
+.client-logo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.client-logo img {
+  object-fit: contain;
+}
+
+.client-logo[data-logo="redbus.png"] img {
+  scale: 0.75;
+}
+
+.client-descriptions {
+  justify-self: center;
+  width: min(100% - 24px, 30ch);
+  font-size: clamp(14px, 1.26vw, 20px);
+  line-height: 1.65;
+}
+
+.client-description {
+  margin: 0;
+  color: #dedede;
+}
+
+.client-description a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+}
+
+@keyframes client-wheel-appear {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .clients {
+    padding-inline: clamp(16px, 5vw, 32px);
+  }
+
+  .clients-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: 8px;
+    max-width: 540px;
+  }
+
+  .clients h2,
+  .client-descriptions {
+    grid-column: 1 / -1;
+  }
+
+  .client-wheel {
+    --wheel-depth: min(33dvh, 200px);
+    height: clamp(218px, 47dvh, 390px);
+  }
+
+  .client-wheel-name {
+    font-size: clamp(15px, 4.05vw, 23px);
+  }
+
+  .client-descriptions {
+    justify-self: start;
+    width: min(100%, 38ch);
+    margin-block-start: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-wheel[data-appeared] {
+    animation: none;
+  }
+
+  .client-layer,
+  .client-layer[data-active="true"] {
+    transition: none;
+  }
+}

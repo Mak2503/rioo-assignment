@@ -4,7 +4,6 @@
 }
 
 .showcase-stage {
-  --hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: sticky;
   top: var(--showcase-top);
   isolation: isolate;

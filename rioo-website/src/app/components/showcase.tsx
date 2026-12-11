@@ -3,7 +3,6 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
 import WorkRing from "./work-ring";
 import "./showcase.css";
@@ -111,14 +110,6 @@ export default function Showcase({ children }: { children: ReactNode }) {
           <div className="hero-orb" ref={orbRef} aria-hidden="true" />
           <WorkRing visible={ringVisible} />
         </div>
-
-        <p className="hero-pill">
-          We create across{" "}
-          <Link href="/work" prefetch={false} className="hero-industries">
-            <span>industries</span><sup aria-hidden="true">^</sup>
-          </Link>{" "}
-          in every form<sup aria-hidden="true">^</sup>
-        </p>
       </div>
     </div>
   );
