@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 
-import type { Post, PostInput, PostFilters, PostStatus } from "@/types/post";
+import type { Post, PostActivityEvent, PostInput, PostFilters, PostStatus } from "@/types/post";
 
 export const postService = {
   list: (filters: PostFilters = {}) => {
@@ -16,6 +16,9 @@ export const postService = {
   },
 
   get: (id: string) => api<Post>(`/posts/${encodeURIComponent(id)}`),
+
+  activity: (id: string, signal: AbortSignal) =>
+    api<PostActivityEvent[]>(`/posts/${encodeURIComponent(id)}/activity`, { signal }),
 
   create: (input: PostInput) =>
     api<Post>("/posts", {

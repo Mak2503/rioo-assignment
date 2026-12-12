@@ -2,6 +2,7 @@ import { CalendarDays, ImageIcon, Pencil, Video } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import { StatusBadge } from "@/components/common/post-badges";
+import { PostActivity } from "@/components/tracker/post-activity";
 import { PostBackLink, PostPageState } from "@/components/tracker/post-page-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -39,12 +40,16 @@ export default function PostDetailPage() {
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">
-        <Card className="gap-5 p-5 sm:p-7">
-          <h2 className="text-xl font-semibold tracking-tight">Description</h2>
-          <p className="text-base leading-relaxed break-words whitespace-pre-wrap text-muted-foreground">
-            {post.description || "No description added."}
-          </p>
-        </Card>
+        <div className="min-w-0 space-y-6">
+          <Card className="gap-5 p-5 sm:p-7">
+            <h2 className="text-xl font-semibold tracking-tight">Description</h2>
+            <p className="text-base leading-relaxed break-words whitespace-pre-wrap text-muted-foreground">
+              {post.description || "No description added."}
+            </p>
+          </Card>
+
+          <PostActivity postId={post.id} />
+        </div>
 
         <Card className="gap-5 p-5 sm:p-6">
           <h2 className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">

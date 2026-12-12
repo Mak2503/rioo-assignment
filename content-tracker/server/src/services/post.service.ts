@@ -1,7 +1,7 @@
-import { and, eq, ilike, asc, ne, type SQL } from "drizzle-orm";
+import { and, eq, ilike, asc, desc, ne, type SQL } from "drizzle-orm";
 
 import { db } from "../db/index.js";
-import { posts, teamMembers, type PostStatus } from "../db/schema.js";
+import { postActivity, posts, teamMembers, type PostStatus } from "../db/schema.js";
 import type {
   CreatePostInput,
   UpdatePostInput,
@@ -87,6 +87,21 @@ export async function getPostById(id: string) {
   }
 
   return post;
+}
+
+export function listPostActivity(postId: string) {
+  return db
+    .select({
+      id: postActivity.id,
+      action: postActivity.action,
+      editedFields: postActivity.editedFields,
+      fromStatus: postActivity.fromStatus,
+      toStatus: postActivity.toStatus,
+      occurredAt: postActivity.occurredAt,
+    })
+    .from(postActivity)
+    .where(eq(postActivity.postId, postId))
+    .orderBy(desc(postActivity.occurredAt), desc(postActivity.id));
 }
 
 export function listUnpublishedPosts() {

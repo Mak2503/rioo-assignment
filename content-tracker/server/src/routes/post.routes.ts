@@ -10,6 +10,7 @@ import {
 import {
   listPosts,
   getPostById,
+  listPostActivity,
   createPost,
   updatePost,
   updatePostStatus,
@@ -36,6 +37,16 @@ router.get(
     const id = idSchema.parse(req.params.id);
 
     const data = await getPostById(id);
+
+    res.json({ success: true, data });
+  }),
+);
+
+router.get(
+  "/:id/activity",
+  asyncHandler(async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const data = await listPostActivity(id);
 
     res.json({ success: true, data });
   }),

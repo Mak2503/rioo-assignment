@@ -73,6 +73,17 @@ export interface PostInput {
   goLiveDate: string;
 }
 
+export type PostEditableField = Exclude<keyof PostInput, "status">;
+
+export interface PostActivityEvent {
+  id: number;
+  action: "CREATED" | "EDITED" | "STATUS_CHANGED" | "DELETED";
+  editedFields: PostEditableField[];
+  fromStatus: PostStatus | null;
+  toStatus: PostStatus | null;
+  occurredAt: string;
+}
+
 export interface PostFilters {
   month?: string;
   status?: PostStatus;

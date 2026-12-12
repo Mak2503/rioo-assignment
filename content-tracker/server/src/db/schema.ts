@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   pgTable,
   pgEnum,
+  serial,
   uuid,
   varchar,
   text,
@@ -33,6 +34,13 @@ export const automationStatusEnum = pgEnum(
   "automation_status",
   ["PENDING", "SENT", "FAILED"],
 );
+
+export const postActivityActionEnum = pgEnum("post_activity_action", [
+  "CREATED",
+  "EDITED",
+  "STATUS_CHANGED",
+  "DELETED",
+]);
 
 // Common timestamps
 
@@ -116,6 +124,24 @@ export const posts = pgTable(
       "valid_post_month",
       sql`${table.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`,
     ),
+  ],
+);
+
+// Post activity keeps its post ID after the original post is deleted.
+
+export const postActivity = pgTable(
+  "post_activity",
+  {
+    id: serial("id").primaryKey(),
+    postId: uuid("post_id").notNull(),
+    action: postActivityActionEnum("action").notNull(),
+    editedFields: text("edited_fields").array().default(sql`ARRAY[]::text[]`).notNull(),
+    fromStatus: postStatusEnum("from_status"),
+    toStatus: postStatusEnum("to_status"),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index("post_activity_post_order_idx").on(table.postId, table.occurredAt.desc(), table.id.desc()),
   ],
 );
 

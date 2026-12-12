@@ -20,12 +20,19 @@ export function usePost(id: string) {
   });
 }
 
+export function usePostActivity(id: string) {
+  return useQuery({
+    queryKey: ["post", id, "activity"],
+    queryFn: ({ signal }) => postService.activity(id, signal),
+  });
+}
+
 export function usePostMutations() {
   const queryClient = useQueryClient();
   const { pathname } = useLocation();
   const page = pathname === "/dashboard" ? "dashboard" : "tracker";
 
-  const invalidate = async () => {
+  const invalidate = async (postId: string) => {
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: ["posts"],
@@ -33,6 +40,10 @@ export function usePostMutations() {
 
       queryClient.invalidateQueries({
         queryKey: ["dashboard"],
+      }),
+
+      queryClient.invalidateQueries({
+        queryKey: ["post", postId, "activity"],
       }),
     ]);
   };
@@ -42,7 +53,7 @@ export function usePostMutations() {
 
     onSuccess: async (post) => {
       queryClient.setQueryData(["post", post.id], post);
-      await invalidate();
+      await invalidate(post.id);
       toast.success("Post created");
     },
 
@@ -56,7 +67,7 @@ export function usePostMutations() {
     onSuccess: async (post, { previousStatus }) => {
       queryClient.setQueryData(["post", post.id], post);
       if (post.status !== previousStatus) trackEvent({ name: "post_status_updated", status: post.status, page });
-      await invalidate();
+      await invalidate(post.id);
       toast.success("Post updated");
     },
 
@@ -70,7 +81,7 @@ export function usePostMutations() {
     onSuccess: async (post) => {
       queryClient.setQueryData(["post", post.id], post);
       trackEvent({ name: "post_status_updated", status: post.status, page });
-      await invalidate();
+      await invalidate(post.id);
       toast.success("Status updated");
     },
 
@@ -81,8 +92,8 @@ export function usePostMutations() {
     mutationFn: postService.remove,
 
     onSuccess: async (_, id) => {
-      await queryClient.invalidateQueries({ queryKey: ["post", id] });
-      await invalidate();
+      await queryClient.invalidateQueries({ queryKey: ["post", id], exact: true });
+      await invalidate(id);
       toast.success("Post deleted");
     },
 
