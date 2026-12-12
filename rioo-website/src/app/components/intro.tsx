@@ -2,7 +2,9 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { navigationEntranceKeyframes, navigationEntranceOptions } from "./navigation-entrance";
 import SiteHeader, { endFrameLogo } from "./site-header";
+import { usePageScrollSpeed } from "./use-page-scroll-speed";
 import "./intro.css";
 
 function waitAtMost<T>(work: Promise<T>, milliseconds: number) {
@@ -34,6 +36,7 @@ function getLogoPlacement(video: HTMLVideoElement, logoSlot: HTMLElement) {
 export default function Intro({ children }: { children: ReactNode }) {
   const [showVideo, setShowVideo] = useState(true);
   const [introActive, setIntroActive] = useState(true);
+  usePageScrollSpeed(!introActive);
   const videoRef = useRef<HTMLVideoElement>(null);
   const logoSlotRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
@@ -118,15 +121,7 @@ export default function Intro({ children }: { children: ReactNode }) {
           : Array.from(nav.children);
         await Promise.all(
           visibleNav.map((item, index) =>
-            animate(item, {
-              opacity: [0, 1],
-              transform: ["translateY(-8px)", "translateY(0)"],
-            }, {
-              duration: 360,
-              delay: index * 75,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              fill: "both",
-            }).finished,
+            animate(item, navigationEntranceKeyframes, navigationEntranceOptions(index)).finished,
           ),
         );
       } finally {

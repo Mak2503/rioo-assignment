@@ -8,8 +8,9 @@
 
 .home-main {
   --hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --pill-fill-top: #292929;
-  --pill-fill-bottom: #262626;
+  --hero-bottom-color: #080808;
+  --clients-top-color: #262626;
+  --clients-grain: url("/client-grain.png");
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -66,9 +67,11 @@
 }
 
 .hero-pill {
+  --pill-glow: var(--footer-glow-progress, 0);
+  --pill-fill-opacity: calc(1 - 0.61 * var(--pill-glow));
   position: fixed;
   z-index: 2;
-  bottom: max(6.6dvh, env(safe-area-inset-bottom));
+  bottom: max(6.6dvh, env(safe-area-inset-bottom), calc(var(--footer-nav-clearance, 0px) * var(--pill-glow)));
   left: 50%;
   width: max-content;
   max-width: calc(100% - 32px);
@@ -76,9 +79,8 @@
   padding: clamp(10px, 0.88vw, 32px) clamp(15px, 1.85vw, 68px);
   border: 1px solid transparent;
   border-radius: 999px;
-  background:
-    linear-gradient(var(--pill-fill-top), var(--pill-fill-bottom)) padding-box,
-    linear-gradient(137deg, #e5e5e5, #777 12%, #303030 28%, #242424 67%, #b2b2b2 94%, #535353) border-box;
+  background: linear-gradient(rgb(41 41 41 / var(--pill-fill-opacity)), rgb(38 38 38 / var(--pill-fill-opacity))) padding-box;
+  backdrop-filter: blur(calc(14px * var(--pill-glow)));
   box-shadow:
     inset 0 1px 5px #ffffff38,
     inset 0 -1px 5px #ffffff20,
@@ -88,17 +90,27 @@
   translate: -50% 0;
 }
 
+.hero-pill::before,
 .hero-pill::after {
   position: absolute;
   inset: -1px;
-  padding: 2px;
   border-radius: inherit;
-  background: linear-gradient(110deg, transparent 43%, #fff9 50%, transparent 57%) 100% 0 / 260% 100%;
   content: "";
-  opacity: 0;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
+}
+
+.hero-pill::before {
+  padding: 1px;
+  background: linear-gradient(137deg, #e5e5e5, #777 12%, #303030 28%, #242424 67%, #b2b2b2 94%, #535353);
+  opacity: calc(1 - 0.38 * var(--pill-glow));
+}
+
+.hero-pill::after {
+  padding: 2px;
+  background: linear-gradient(110deg, transparent 43%, #fff9 50%, transparent 57%) 100% 0 / 260% 100%;
+  opacity: 0;
 }
 
 .hero-pill sup {
@@ -137,7 +149,7 @@
   width: clamp(42px, 4.15vw, 160px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--pill-fill-bottom);
+  background: #0b111b;
   overflow: hidden;
   translate: -50% -48%;
 }
@@ -147,7 +159,6 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  mask-image: linear-gradient(#000 36%, transparent 50%);
   content: "";
 }
 
@@ -161,7 +172,7 @@
     radial-gradient(ellipse 54% 20.4% at 50% var(--orb-glow-y, 18%),
       #fff9ee 0%, #f8eadb 9%, #b3a79d 34%, #666a78 64%, transparent 100%),
     radial-gradient(ellipse 32% 15% at 50% 39%, rgb(103 114 137 / 47%), transparent),
-    linear-gradient(180deg, #42485c 0%, #353d4e 23%, #1e2736 42%, #0b111b 60%);
+    linear-gradient(180deg, #42485c 0%, #353d4e 23%, #1e2736 42%, #0b111b);
   opacity: calc(0.66 * var(--orb-glow, 0));
 }
 

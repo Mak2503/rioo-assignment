@@ -5,7 +5,10 @@
 .showcase::after {
   display: block;
   block-size: calc(var(--orb-overhang, 0px) + clamp(56px, 10dvh, 112px));
-  background: linear-gradient(#080808, var(--pill-fill-bottom));
+  background:
+    linear-gradient(var(--hero-bottom-color), transparent),
+    var(--clients-grain) left bottom repeat,
+    var(--clients-top-color);
   content: "";
 }
 

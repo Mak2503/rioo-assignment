@@ -9,11 +9,27 @@
 .clients {
   --clients-header-space: calc(var(--header-top-inset) + var(--header-height));
   --clients-apex-offset: 3.5dvh;
-  background: linear-gradient(180deg, var(--pill-fill-bottom), var(--pill-fill-top));
+  background:
+    linear-gradient(transparent 75%, #000),
+    var(--clients-grain) left top repeat,
+    linear-gradient(var(--clients-top-color) 25dvh, var(--hero-bottom-color) 75dvh);
+}
+
+.clients::after {
+  display: block;
+  block-size: 108dvh;
+  content: "";
+}
+
+.clients-stage {
+  position: sticky;
+  inset-block-start: min(0px, calc(100dvh - var(--clients-stage-height, 100dvh)));
+  min-height: 100dvh;
 }
 
 .clients-layout {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 24% 20% 12% minmax(0, 1fr);
   align-items: center;
@@ -22,6 +38,8 @@
 }
 
 .clients h2 {
+  --client-push-progress: var(--clients-heading-progress, 0);
+  --client-push-x: clamp(-98px, -7vw, -36px);
   z-index: 1;
   grid-column: 1;
   justify-self: start;
@@ -33,6 +51,8 @@
 }
 
 .client-wheel {
+  --client-push-progress: var(--client-wheel-progress, 0);
+  --client-push-x: clamp(-145px, -10vw, -58px);
   --wheel-apex: calc(50% + var(--clients-apex-offset));
   --wheel-rise: 0.48;
   --wheel-depth: 35vw;
@@ -50,10 +70,6 @@
 .client-wheel[data-dragging],
 .client-wheel[data-dragging] button {
   cursor: grabbing;
-}
-
-.client-wheel[data-appeared] {
-  animation: client-wheel-appear 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .client-wheel-name {
@@ -92,6 +108,7 @@
 }
 
 .client-logos {
+  --client-entrance-delay: 90ms;
   grid-column: 3;
   justify-self: center;
   width: min(100%, 24dvh, 280px);
@@ -126,6 +143,7 @@
 }
 
 .client-descriptions {
+  --client-entrance-delay: 170ms;
   grid-column: 4;
   padding-inline: 8.2vw 4.4vw;
   font-size: clamp(14px, 1.28vw, 30px);
@@ -143,16 +161,41 @@
   text-underline-offset: 0.19em;
 }
 
-@keyframes client-wheel-appear {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .clients-layout[data-wheel-entering] > :is(h2, .client-wheel) {
+    opacity: min(1, calc(var(--client-push-progress) * 4));
+    translate:
+      calc(var(--client-push-x) * (1 - var(--client-push-progress)))
+      calc(var(--client-push-y, 0px) * (1 - var(--client-push-progress)));
+  }
+
+  .clients-layout:is([data-wheel-entering], [data-wheel-exiting]) > .client-wheel {
+    touch-action: auto;
+  }
+
+  .clients-layout[data-wheel-exiting]:not(:has(:focus-visible)) {
+    opacity: var(--clients-opacity, 1);
+  }
+
+  [data-client-entrance] {
+    transition: opacity 360ms ease, translate 720ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .clients-layout[data-wheel-entering] > [data-client-entrance]:not(:focus-within),
+  [data-client-entrance="pending"]:not(:focus-within) {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  .clients-layout:not([data-wheel-entering]) > [data-client-entrance="revealed"] {
+    transition-delay: var(--client-entrance-delay);
+  }
 }
 
 @media (max-width: 760px) {
-  .clients {
+  .clients-stage {
     display: grid;
     align-items: center;
-    min-height: 100dvh;
     padding: calc(var(--clients-header-space) + clamp(12px, 2.5dvh, 26px))
       clamp(16px, 5vw, 32px) clamp(82px, 12dvh, 142px);
   }
@@ -173,11 +216,15 @@
   }
 
   .clients h2 {
+    --client-push-x: 0px;
+    --client-push-y: -56px;
     margin-inline-start: 0;
     font-size: 16px;
   }
 
   .client-wheel {
+    --client-push-x: 0px;
+    --client-push-y: -34px;
     --wheel-apex: 50%;
     --wheel-rise: 0.65;
     --wheel-depth: 15vw;
@@ -210,10 +257,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .client-wheel[data-appeared] {
-    animation: none;
-  }
-
   .client-layer,
   .client-layer[data-active="true"] {
     transition: none;
