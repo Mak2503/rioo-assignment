@@ -1,9 +1,12 @@
 "use client";
 
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./client-wheel.css";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type Client = {
   name: string;
@@ -40,12 +43,18 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
 
   useEffect(() => {
     const wheel = wheelRef.current;
-    const section = wheel?.closest("section");
-    if (!wheel || !section) return;
+    const layout = wheel?.parentElement;
+    const heading = layout?.querySelector("h2");
+    const stage = layout?.parentElement;
+    const section = stage?.closest("section");
+    if (!wheel || !layout || !heading || !stage || !section) return;
 
     const buttons = Array.from(wheel.querySelectorAll("button"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pose = { position: 0 };
+    let renderedProgress = 1;
+    let entranceOffset = 0;
+    let exitProgress = 0;
     let tween: gsap.core.Tween | undefined;
     let wheelTimeout: number | undefined;
     let lastWheelTime = 0;
@@ -64,8 +73,11 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
     } | undefined;
 
     function draw() {
+      const turningOut = exitProgress > 0 && count > 1 && !wheel?.matches(":has(:focus-visible)");
+      const exitOffset = turningOut ? count * 0.4 * exitProgress : 0;
       buttons.forEach((button, index) => {
-        Object.assign(button.style, labelStyle(wheelOffset(index, pose.position, count)));
+        const offset = wheelOffset(index, pose.position + entranceOffset + exitOffset, count);
+        Object.assign(button.style, labelStyle(offset));
       });
     }
 
@@ -75,6 +87,7 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
     }
 
     function snap(position: number) {
+      showWheel();
       stop();
       target = Math.round(position);
 
@@ -109,7 +122,7 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
     }
 
     const onWheel = (event: WheelEvent) => {
-      if (count < 2 || drag || event.ctrlKey || !event.deltaY) return;
+      if (renderedProgress < 1 || exitProgress > 0 || count < 2 || drag || event.ctrlKey || !event.deltaY) return;
       // Let the page scroll into the section before the wheel handles the gesture.
       if (section.getBoundingClientRect().top > 1) return;
       event.preventDefault();
@@ -133,6 +146,8 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
 
     const onPointerDown = (event: PointerEvent) => {
       if (count < 2 || drag || event.button !== 0) return;
+      if ((renderedProgress < 1 || exitProgress > 0) && event.pointerType === "touch") return;
+      showWheel();
       stop();
       suppressClick = false;
       (event.target as HTMLElement).setPointerCapture(event.pointerId);
@@ -200,13 +215,79 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
       }
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      wheel.setAttribute("data-appeared", "");
-      observer.disconnect();
-    }, { threshold: 0.2 });
+    const revealThreshold = 0.5;
+    const revealTargets = section.querySelectorAll(".client-logos, .client-descriptions");
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        target.setAttribute("data-client-entrance", intersectionRatio >= revealThreshold ? "revealed" : "pending");
+      }
+    }, { threshold: revealThreshold });
 
-    observer.observe(wheel);
+    for (const target of revealTargets) {
+      target.setAttribute("data-client-entrance", "pending");
+      observer.observe(target);
+    }
+
+    function showWheel() {
+      drawEntrance(1);
+      if (exitProgress > 0) draw();
+    }
+
+    function drawEntrance(progress: number) {
+      if (progress === renderedProgress) return;
+      renderedProgress = progress;
+
+      const wheelProgress = Math.max(0, (progress - 0.1) / 0.9);
+      const headingTravel = 1 - (1 - progress) ** 2;
+      const wheelTravel = 1 - (1 - wheelProgress) ** 2;
+      layout?.toggleAttribute("data-wheel-entering", progress < 1);
+      layout?.style.setProperty("--clients-heading-progress", `${headingTravel}`);
+      layout?.style.setProperty("--client-wheel-progress", `${wheelTravel}`);
+      // Rotate around the current selection without changing it as the page scrolls.
+      entranceOffset = count > 1 ? -count * (1 - wheelTravel) : 0;
+      draw();
+    }
+
+    const measureStage = () => {
+      const height = stage.getBoundingClientRect().height;
+      section.style.setProperty("--clients-stage-height", `${height}px`);
+      return height;
+    };
+
+    const updateEntrance = ({ progress }: ScrollTrigger) => drawEntrance(reducedMotion.matches ? 1 : progress);
+    const entrance = ScrollTrigger.create({
+      trigger: section,
+      // Measure from the track so refreshing while the stage is sticky keeps the same thresholds.
+      start: () => `top+=${layout.offsetTop + heading.offsetTop} bottom`,
+      end: () => `clamp(top+=${measureStage()} bottom)`,
+      onUpdate: updateEntrance,
+      onRefresh: updateEntrance,
+    });
+
+    function updateExit({ progress }: ScrollTrigger) {
+      const nextProgress = reducedMotion.matches ? 0 : progress;
+      if (nextProgress === exitProgress) return;
+      exitProgress = nextProgress;
+      layout?.toggleAttribute("data-wheel-exiting", exitProgress > 0);
+      layout?.style.setProperty("--clients-opacity", `${1 - exitProgress ** 1.25}`);
+      draw();
+    }
+
+    const exit = ScrollTrigger.create({
+      trigger: section,
+      start: "bottom bottom",
+      end: "bottom 56%",
+      onUpdate: updateExit,
+      onRefresh: updateExit,
+    });
+    const onMotionPreferenceChange = () => {
+      updateEntrance(entrance);
+      updateExit(exit);
+    };
+    const resize = new ResizeObserver(() => ScrollTrigger.refresh());
+    resize.observe(stage);
+    reducedMotion.addEventListener("change", onMotionPreferenceChange);
+    wheel.addEventListener("focusin", showWheel);
     wheel.addEventListener("wheel", onWheel, { passive: false });
     wheel.addEventListener("pointerdown", onPointerDown);
     wheel.addEventListener("pointermove", onPointerMove);
@@ -218,7 +299,19 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
 
     return () => {
       stop();
+      entrance.kill();
+      exit.kill();
+      resize.disconnect();
       observer.disconnect();
+      section.style.removeProperty("--clients-stage-height");
+      layout.removeAttribute("data-wheel-entering");
+      layout.removeAttribute("data-wheel-exiting");
+      layout.style.removeProperty("--clients-heading-progress");
+      layout.style.removeProperty("--client-wheel-progress");
+      layout.style.removeProperty("--clients-opacity");
+      for (const target of revealTargets) target.removeAttribute("data-client-entrance");
+      reducedMotion.removeEventListener("change", onMotionPreferenceChange);
+      wheel.removeEventListener("focusin", showWheel);
       wheel.removeEventListener("wheel", onWheel);
       wheel.removeEventListener("pointerdown", onPointerDown);
       wheel.removeEventListener("pointermove", onPointerMove);
@@ -232,39 +325,41 @@ export default function ClientWheel({ clients }: { clients: Client[] }) {
 
   return (
     <section className="clients" id="clients" aria-labelledby="clients-title">
-      <div className="clients-layout">
-        <h2 id="clients-title">Clients</h2>
+      <div className="clients-stage">
+        <div className="clients-layout">
+          <h2 id="clients-title">Clients</h2>
 
-        <div className="client-wheel" role="group" aria-label="Choose a client" ref={wheelRef}>
-          {clients.map(({ name }, index) => (
-            <button
-              className="client-wheel-name"
-              data-long={name.length > 15 || undefined}
-              key={name}
-              type="button"
-              aria-pressed={index === selected}
-              tabIndex={index === selected ? 0 : -1}
-              style={labelStyle(wheelOffset(index, 0, count))}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+          <div className="client-wheel" role="group" aria-label="Choose a client" ref={wheelRef}>
+            {clients.map(({ name }, index) => (
+              <button
+                className="client-wheel-name"
+                data-long={name.length > 15 || undefined}
+                key={name}
+                type="button"
+                aria-pressed={index === selected}
+                tabIndex={index === selected ? 0 : -1}
+                style={labelStyle(wheelOffset(index, 0, count))}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
 
-        <div className="client-logos" aria-hidden="true">
-          {clients.map(({ name, logo }, index) => (
-            <div className="client-logo client-layer" key={name} data-active={index === selected} data-logo={logo}>
-              <Image src={`/clients/${logo}`} alt="" fill sizes="(max-width: 760px) 32vw, min(12vw, 24dvh, 280px)" />
-            </div>
-          ))}
-        </div>
+          <div className="client-logos" aria-hidden="true">
+            {clients.map(({ name, logo }, index) => (
+              <div className="client-logo client-layer" key={name} data-active={index === selected} data-logo={logo}>
+                <Image src={`/clients/${logo}`} alt="" fill sizes="(max-width: 760px) 32vw, min(12vw, 24dvh, 280px)" />
+              </div>
+            ))}
+          </div>
 
-        <div className="client-descriptions">
-          {clients.map(({ name, href, description }, index) => (
-            <p className="client-description client-layer" key={name} data-active={index === selected} inert={index !== selected}>
-              <a href={href}>{name}</a> {description}
-            </p>
-          ))}
+          <div className="client-descriptions">
+            {clients.map(({ name, href, description }, index) => (
+              <p className="client-description client-layer" key={name} data-active={index === selected} inert={index !== selected}>
+                <a href={href}>{name}</a> {description}
+              </p>
+            ))}
+          </div>
         </div>
       </div>
     </section>

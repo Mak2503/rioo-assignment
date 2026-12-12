@@ -1,0 +1,277 @@
+.site-footer {
+  --footer-bottom-space: max(160px, 27dvh);
+  --footer-glow-height: clamp(170px, 28dvh, 800px);
+  --footer-glow-overlap: 52dvh;
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-block-size: 100dvh;
+  padding-block-start: max(14dvh, calc(var(--header-height) + var(--header-top-inset) + 24px));
+  padding-block-end: max(var(--footer-bottom-space), var(--footer-controls-height, 0px));
+  overflow-x: clip;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  scroll-margin-top: calc(var(--header-height) + var(--header-top-inset));
+}
+
+.footer-content {
+  position: relative;
+  z-index: 1;
+  min-inline-size: 0;
+}
+
+.footer-content > :not(.footer-divider) {
+  padding-inline: 16px;
+}
+
+.footer-headline {
+  margin: 0;
+  font-size: clamp(16px, min(5.75vw, 8.25dvh), 80px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.footer-headline span {
+  display: block;
+}
+
+.footer-headline > span {
+  overflow: hidden;
+}
+
+.footer-headline > span > span {
+  padding-block-end: 0.12em;
+}
+
+.footer-links {
+  --footer-step: 0.38;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: clamp(29px, 5vw, 80px);
+  margin-block-start: clamp(21px, 4.6dvh, 54px);
+  font-size: clamp(15px, 1.45vw, 23px);
+}
+
+.footer-links a:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.footer-links a:last-child,
+.footer-tagline {
+  font-weight: 700;
+}
+
+.footer-links a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 5px;
+}
+
+.footer-divider {
+  --footer-step: 0.46;
+  height: 1px;
+  margin: clamp(90px, 18dvh, 210px) 0 clamp(15px, 3dvh, 35px);
+  border: 0;
+  background: rgb(255 255 255 / 34%);
+}
+
+.footer-tagline {
+  --footer-step: 0.54;
+  margin: 0;
+  font-size: clamp(13px, 1.35vw, 22px);
+}
+
+.footer-address {
+  --footer-step: 0.62;
+  margin-block-start: 6px;
+  color: #d4d4d4;
+  font-size: clamp(12px, 1.05vw, 17px);
+  font-style: normal;
+  text-wrap: balance;
+}
+
+.footer-navigation {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  padding: 0 clamp(12px, 6vw, 110px) calc(12px + env(safe-area-inset-bottom));
+  font-size: clamp(12px, 1.1vw, 18px);
+  font-weight: 300;
+  text-shadow: 0 1px 4px #000, 0 1px 8px #000;
+}
+
+.footer-navigation ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-navigation > .footer-navigation-list {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  max-inline-size: min(100%, 78vw);
+  margin-inline: auto;
+}
+
+.footer-navigation :is(a, summary) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-block-size: 32px;
+  padding-inline: 6px;
+}
+
+.footer-navigation :is(a, summary):is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer-navigation :is(a, summary):focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+.footer-navigation details {
+  position: relative;
+}
+
+.footer-navigation summary {
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.footer-navigation summary::-webkit-details-marker {
+  display: none;
+}
+
+.footer-navigation summary::after {
+  inline-size: 4px;
+  block-size: 4px;
+  border-block-start: 1px solid;
+  border-inline-start: 1px solid;
+  content: "";
+  rotate: 45deg;
+}
+
+.footer-navigation details[open] summary::after {
+  rotate: 225deg;
+}
+
+.footer-navigation .footer-navigation-submenu {
+  position: absolute;
+  inset: auto 0 calc(100% + 6px) auto;
+  inline-size: max-content;
+  min-inline-size: 132px;
+  padding: 5px;
+  border: 1px solid #ffffff41;
+  border-radius: 8px;
+  background: #141414;
+}
+
+.footer-navigation-submenu a {
+  justify-content: start;
+}
+
+.footer-glow-track {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.footer-glow {
+  position: sticky;
+  inset-block-start: calc(100dvh - var(--footer-glow-height));
+  inline-size: min(78%, 160dvh);
+  block-size: var(--footer-glow-height);
+  margin-inline: auto;
+  background:
+    radial-gradient(ellipse 24% 38% at 56% 105%, #edabcc 8%, #ed967d80 54%, transparent 100%),
+    radial-gradient(ellipse 37% 84% at 50% 99%, #ed9b58 24%, #c25329bf 49%, transparent 100%),
+    radial-gradient(ellipse 39% 76% at 52% 103%, #9c247c 27%, #5c19567a 63%, transparent 100%);
+}
+
+.footer-glow canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  visibility: hidden;
+}
+
+.footer-glow canvas[data-ready] {
+  visibility: visible;
+}
+
+.footer-glow:has(canvas[data-ready]) {
+  background: none;
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    --footer-glow-height: clamp(170px, 29dvh, 270px);
+  }
+
+  .footer-glow {
+    inline-size: 120%;
+    margin-inline-start: -10%;
+  }
+
+  .footer-navigation > .footer-navigation-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 4px;
+    max-inline-size: 420px;
+  }
+
+  .footer-navigation-list > :is(:nth-child(-n + 2), .footer-navigation-group) {
+    grid-column: span 2;
+  }
+
+  .footer-navigation :is(a, summary) {
+    min-block-size: 36px;
+  }
+}
+
+@media (max-height: 500px) {
+  .site-footer {
+    --footer-bottom-space: max(92px, 24dvh);
+    --footer-glow-height: clamp(98px, 34dvh, 155px);
+    padding-block-start: calc(var(--header-height) + var(--header-top-inset) + 12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-glow-track {
+    inset-block-start: calc(-1 * var(--footer-glow-overlap));
+  }
+
+  .footer-glow {
+    opacity: var(--footer-glow-progress, 1);
+    translate: 0 calc(min(48px, 9dvh) * (1 - var(--footer-glow-progress, 1)));
+  }
+
+  .footer-headline > span:last-child {
+    --footer-step: 0.14;
+  }
+
+  .footer-headline > span > span {
+    --footer-distance: clamp(0, 1 - (var(--footer-content-progress, 1) - var(--footer-step, 0)) * 2.4, 1);
+    translate: 0 calc(105% * var(--footer-distance) * var(--footer-distance));
+  }
+
+  .footer-fade {
+    --footer-distance: clamp(0, 1 - (var(--footer-content-progress, 1) - var(--footer-step)) * 4, 1);
+    opacity: calc(1 - var(--footer-distance));
+    translate: 0 calc(18px * var(--footer-distance) * var(--footer-distance));
+  }
+
+  .site-footer:focus-within :is(.footer-headline > span > span, .footer-fade) {
+    opacity: 1;
+    translate: none;
+  }
+}

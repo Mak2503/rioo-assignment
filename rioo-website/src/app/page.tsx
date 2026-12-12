@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Clients from "./components/clients";
+import Footer from "./components/footer";
 import Hero from "./components/hero";
 import Intro from "./components/intro";
 import Showcase from "./components/showcase";
@@ -21,6 +22,7 @@ export default function Home() {
           in every form<sup aria-hidden="true">^</sup>
         </p>
       </main>
+      <Footer />
     </Intro>
   );
 }
