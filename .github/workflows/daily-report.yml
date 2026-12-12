@@ -1,0 +1,42 @@
+name: ContentFlow daily Slack report
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API_BASE_URL: ${{ secrets.API_BASE_URL }}
+      AUTOMATION_SECRET: ${{ secrets.AUTOMATION_SECRET }}
+    steps:
+      - name: Wait for the API and send the daily report
+        shell: bash
+        run: |
+          : "${API_BASE_URL:?Set the API_BASE_URL repository secret}"
+          : "${AUTOMATION_SECRET:?Set the AUTOMATION_SECRET repository secret}"
+          base_url="${API_BASE_URL%/}"
+          health_status=$(curl --silent --show-error --fail --output /dev/null --write-out '%{http_code}' \
+            --proto '=https' --connect-timeout 10 --max-time 90 \
+            --retry 3 --retry-connrefused --retry-max-time 120 \
+            "$base_url/api/health")
+          if [[ "$health_status" != 200 ]]; then
+            echo "API health check returned HTTP $health_status" >&2
+            exit 1
+          fi
+          response_file=$(mktemp)
+          trap 'rm -f "$response_file"' EXIT
+          report_status=$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+            --proto '=https' --connect-timeout 10 --max-time 60 \
+            --request POST --header "Authorization: Bearer $AUTOMATION_SECRET" \
+            "$base_url/api/automation/daily-report")
+          cat "$response_file"
+          if [[ "$report_status" != 2?? ]]; then
+            echo "Deadline report returned HTTP $report_status" >&2
+            exit 1
+          fi
