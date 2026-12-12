@@ -1,30 +1,44 @@
-# ContentFlow
+# RIOO Assignment
 
-ContentFlow helps a brand manager deliver four reels and four statics each month. Track deadlines, ownership, and production status, then share a read-only publication plan with the client.
-
-Built with React, Vite, TypeScript, Express, Drizzle, and Neon PostgreSQL.
+- [RIOO website](rioo-website/) is the agency site built with Next.js and GSAP.
+- [ContentFlow](content-tracker/README.md) tracks four reels and four statics per month and shares a read-only schedule. It uses React, Express, Drizzle, and Neon PostgreSQL.
 
 ## Run locally
 
-From the repository root, use Node 24 and a Neon database.
+Use Node.js 24 and npm. Run each block from the repository root.
+
+### RIOO website
 
 ```sh
-cd content-tracker
-npm ci --prefix server
-npm ci --prefix client
-cp server/.env.example server/.env
+npm ci --prefix rioo-website
+npm run dev --prefix rioo-website
 ```
 
-Fill in the database URL, manager email and bcrypt password hash, and three independent random secrets. The frontend defaults to `/api`.
+Open `http://localhost:3000`.
+
+### ContentFlow
 
 ```sh
-npm run db:migrate --prefix server
-npm run db:seed --prefix server
-npm run dev --prefix server
+npm ci --prefix content-tracker/server
+npm ci --prefix content-tracker/client
+cp content-tracker/server/.env.example content-tracker/server/.env
 ```
 
-In another terminal, run `npm run dev --prefix client` from `content-tracker`. Open `http://localhost:5173`.
+In `content-tracker/server/.env`, set `DATABASE_URL` to a Neon connection string, `CLIENT_URL=http://localhost:5173`, and `MANAGER_EMAIL`. Use the [environment setup guide](content-tracker/DEPLOYMENT.md#1-configure-the-workspace) to generate `MANAGER_PASSWORD_HASH` and the three secrets.
 
-GitHub Actions requests a Slack deadline report daily at 9:00 AM IST. GA4 records `dashboard_viewed`, `post_status_updated`, and `client_view_opened`. See the [deployment and verification guide](content-tracker/DEPLOYMENT.md) for configuration.
+```sh
+npm run db:migrate --prefix content-tracker/server
+# Optional demo data for an empty database
+npm run db:seed --prefix content-tracker/server
+npm run dev --prefix content-tracker/server
+```
 
-Next, add client feedback, creative assets, and a calendar with social publishing integrations.
+In another terminal, start the frontend.
+
+```sh
+npm run dev --prefix content-tracker/client
+```
+
+Open `http://localhost:5173` and sign in with the configured email and original password. The API runs on port `4000`.
+
+See [deployment, Slack, and GA4 setup](content-tracker/DEPLOYMENT.md).
